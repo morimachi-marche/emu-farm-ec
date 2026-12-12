@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { AuthApiError } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -7,6 +8,7 @@ import {
   testLinkTokenSecret,
   uniqueEmail,
 } from "../../../tests/support/account-fixtures";
+import { fakeAccessToken } from "../../../tests/support/fake-second-factor";
 import {
   countAuthSessions,
   createTestSupabase,
@@ -22,7 +24,9 @@ import {
   logOut,
   refreshLogin,
 } from "./login";
+import { createLinkToken, hashLinkToken } from "./link-token";
 import { sessionIdOf } from "./login-cookie";
+import { toByteaHex } from "./login-throttle";
 
 // ログイン、ログインの状態の更新、求めのたびの確かめ、ログアウトを、ローカルの Supabase に接続して確かめる(TST-004)。
 // どのテストも、そのテストが作った記録だけを使う(TST-023)。
@@ -95,7 +99,14 @@ describe("logIn", () => {
   it("会員は、ログインでき、ログインの状態が記録される(FR-145、AUTH-029)", async () => {
     const member = await createMember();
 
-    const tokens = await logInAs(member.email);
+    const result = await logIn(deps, { email: member.email, password });
+    if (result.status !== "logged_in") {
+      throw new Error(`ログインできなかった: ${result.status}`);
+    }
+    const tokens = result.tokens;
+    // 2段階認証の要らない会員は、パスワードでログインを終え、手段を登録するためのリンクを送らない(AUTH-023)。
+    expect(result.secondFactor).toBe("none");
+    expect(result.enrollmentLink).toBeUndefined();
 
     const sessions = await findLoginSessions(member.authUserId);
     expect(sessions).toEqual([
@@ -162,6 +173,9 @@ describe("logIn(管理者の入口)", () => {
     }
     // ログインを終えていないため、再設定のあとの印は使えなくしない(AUTH-027)。
     expect(result.resetMarkerUsed).toBe(false);
+    // 確認済みの手段がないため、手段を登録するためのリンクを記録する(FR-248)。
+    expect(result.secondFactor).toBe("enroll");
+    expect(result.enrollmentLink?.status).toBe("sent");
 
     const sessions = await findLoginSessions(staff.authUserId);
     expect(sessions).toEqual([
@@ -200,6 +214,202 @@ describe("logIn(管理者の入口)", () => {
     expect(result).toEqual({ status: "failed" });
     expect(await findLoginSessions(staff.authUserId)).toEqual([]);
     expect(await countAuthSessions(staff.authUserId)).toBe(0);
+  });
+});
+
+// パスワードを確かめたあとの分かれ方(AUTH-013、AUTH-023、FR-248)と、Supabase の認証の誤りの扱い(AUTH-026)を、
+// Supabase の認証とデータベースを置き換えて確かめる。置き換えると、Supabase の認証のログインの回数の制限に触れず、
+// 時刻と id を決めて、記録する値を確かめられる。ローカルの Supabase での動きは、上のテストと、結合テスト
+// (tests/integration/second-factor.test.ts)で確かめている。
+describe("logIn の、パスワードを確かめたあと(置き換えで確かめる)", () => {
+  const AUTH_USER_ID = "00000000-0000-4000-8000-000000000001";
+  const SESSION_ID = "00000000-0000-4000-8000-0000000000aa";
+  const NOW = new Date("2026-12-08T00:00:00Z");
+  const fakeTokens: LoginTokens = {
+    accessToken: fakeAccessToken({ sub: AUTH_USER_ID, session_id: SESSION_ID }),
+    refreshToken: "refresh-token",
+  };
+
+  function createLoginFake(options: {
+    loginStatus: {
+      status: "signed_in" | "second_factor_required";
+      accountKind: "member" | "admin";
+    };
+    verifiedFactorCount?: number;
+    signInError?: AuthApiError;
+  }) {
+    const calls: { name: string; args: Record<string, unknown> }[] = [];
+    const handlers: Record<string, () => { data: unknown; error: unknown }> = {
+      account_login_allowed: () => ({ data: true, error: null }),
+      account_record_login_failure: () => ({ data: null, error: null }),
+      account_record_login: () => ({ data: "recorded", error: null }),
+      account_record_admin_login: () => ({ data: "recorded", error: null }),
+      account_record_login_success: () => ({ data: false, error: null }),
+      account_verified_factor_count: () => ({
+        data: options.verifiedFactorCount ?? 0,
+        error: null,
+      }),
+      account_record_second_factor_link: () => ({ data: true, error: null }),
+    };
+    const ids = ["link-id", "notification-id"];
+    const fakeDeps = {
+      createAuthClient: () => ({
+        auth: {
+          signInWithPassword: async () =>
+            options.signInError
+              ? {
+                  data: { session: null, user: null },
+                  error: options.signInError,
+                }
+              : {
+                  data: {
+                    session: {
+                      access_token: fakeTokens.accessToken,
+                      refresh_token: fakeTokens.refreshToken,
+                    },
+                    user: { id: AUTH_USER_ID },
+                  },
+                  error: null,
+                },
+          admin: { signOut: async () => ({ error: null }) },
+        },
+      }),
+      db: {
+        rpc: async (name: string, args: Record<string, unknown> = {}) => {
+          calls.push({ name, args });
+          const handler = handlers[name];
+          if (!handler) {
+            throw new Error(
+              `置き換えていないデータベースの関数を呼んだ: ${name}`,
+            );
+          }
+          return handler();
+        },
+      },
+      createUserClient: () => ({
+        rpc: async () => ({
+          data: {
+            status: options.loginStatus.status,
+            account_kind: options.loginStatus.accountKind,
+          },
+          error: null,
+          status: 200,
+        }),
+      }),
+      linkTokenSecret: testLinkTokenSecret,
+      now: () => NOW,
+      newId: () => {
+        const id = ids.shift();
+        if (!id) {
+          throw new Error("id を作りすぎた");
+        }
+        return id;
+      },
+    } as unknown as LoginDeps;
+    const called = (name: string) => calls.filter((c) => c.name === name);
+    return { deps: fakeDeps, called };
+  }
+
+  const input = { email: "user@example.com", password };
+
+  it("ログインを終えた会員には none を返し、手段を数えず、リンクを記録しない(AUTH-023)", async () => {
+    const { deps: fakeDeps, called } = createLoginFake({
+      loginStatus: { status: "signed_in", accountKind: "member" },
+    });
+
+    expect(await logIn(fakeDeps, input)).toEqual({
+      status: "logged_in",
+      resetMarkerUsed: false,
+      tokens: fakeTokens,
+      secondFactor: "none",
+    });
+    expect(called("account_verified_factor_count")).toEqual([]);
+    expect(called("account_record_second_factor_link")).toEqual([]);
+  });
+
+  it("ログインの途中で、確認済みの手段がある人には verify を返し、リンクを記録しない(AUTH-013、FR-147)", async () => {
+    const { deps: fakeDeps, called } = createLoginFake({
+      loginStatus: { status: "second_factor_required", accountKind: "admin" },
+      verifiedFactorCount: 1,
+    });
+
+    const result = await logIn(fakeDeps, input, "admin");
+
+    expect(result).toEqual({
+      status: "logged_in",
+      resetMarkerUsed: false,
+      tokens: fakeTokens,
+      secondFactor: "verify",
+    });
+    expect(result).not.toHaveProperty("enrollmentLink");
+    expect(called("account_record_second_factor_link")).toEqual([]);
+  });
+
+  it("ログインの途中で、確認済みの手段がない人には enroll を返し、期限が1時間のリンクと知らせを記録する(FR-248、AUTH-016)", async () => {
+    const { deps: fakeDeps, called } = createLoginFake({
+      loginStatus: { status: "second_factor_required", accountKind: "admin" },
+      verifiedFactorCount: 0,
+    });
+
+    expect(await logIn(fakeDeps, input, "admin")).toEqual({
+      status: "logged_in",
+      resetMarkerUsed: false,
+      tokens: fakeTokens,
+      secondFactor: "enroll",
+      enrollmentLink: { status: "sent", notificationId: "notification-id" },
+    });
+    expect(called("account_record_second_factor_link")).toEqual([
+      {
+        name: "account_record_second_factor_link",
+        args: {
+          p_session_id: SESSION_ID,
+          p_auth_user_id: AUTH_USER_ID,
+          p_link_id: "link-id",
+          p_token_hash: toByteaHex(
+            hashLinkToken(createLinkToken(testLinkTokenSecret, "link-id")),
+          ),
+          p_expires_at: "2026-12-08T01:00:00.000Z",
+          p_notification_id: "notification-id",
+        },
+      },
+    ]);
+  });
+
+  it("手段を登録するためのリンクを開いた画面で入れたときは、新しいリンクを記録しない(FR-248、FR-249)", async () => {
+    const { deps: fakeDeps, called } = createLoginFake({
+      loginStatus: { status: "second_factor_required", accountKind: "admin" },
+      verifiedFactorCount: 0,
+    });
+
+    const result = await logIn(
+      fakeDeps,
+      { ...input, fromEnrollmentLink: true },
+      "admin",
+    );
+
+    expect(result).toEqual({
+      status: "logged_in",
+      resetMarkerUsed: false,
+      tokens: fakeTokens,
+      secondFactor: "enroll",
+      enrollmentLink: { status: "not_sent" },
+    });
+    expect(called("account_record_second_factor_link")).toEqual([]);
+  });
+
+  it("Supabase の認証が 400 でない誤りを返したときは、例外を投げ、パスワードの間違いとして数えない(AUTH-026)", async () => {
+    const signInError = new AuthApiError(
+      "Internal server error",
+      500,
+      "unexpected_failure",
+    );
+    const { deps: fakeDeps, called } = createLoginFake({
+      loginStatus: { status: "signed_in", accountKind: "member" },
+      signInError,
+    });
+
+    await expect(logIn(fakeDeps, input)).rejects.toBe(signInError);
+    expect(called("account_record_login_failure")).toEqual([]);
   });
 });
 
