@@ -100,6 +100,8 @@ export type Fake = {
   challengedFactorIds: string[];
   // パスワードを確かめた回数(signInWithPassword を呼んだ回数)。
   passwordChecks: number;
+  // Supabase の認証の enroll に渡した値。手段の種類と名前を確かめるために使う。
+  enrollArgs: Record<string, unknown>[];
 };
 
 export function createFake(overrides: Partial<Fake> = {}): {
@@ -127,6 +129,7 @@ export function createFake(overrides: Partial<Fake> = {}): {
     calls: [],
     challengedFactorIds: [],
     passwordChecks: 0,
+    enrollArgs: [],
     ...overrides,
   };
 
@@ -249,7 +252,8 @@ export function createFake(overrides: Partial<Fake> = {}): {
           fake.factors = fake.factors.filter((f) => f.id !== factorId);
           return { error: null };
         },
-        enroll: async () => {
+        enroll: async (args: Record<string, unknown>) => {
+          fake.enrollArgs.push(args);
           if (fake.authErrors.enroll) {
             return { data: null, error: fake.authErrors.enroll };
           }
