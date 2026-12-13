@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 import { coverage } from "./vitest.coverage.mjs";
 
-// 手元では、.env.local の値(ローカルの Supabase の URL と鍵)を読む。
+// ローカル環境では、.env.local の値(ローカルの Supabase の URL と API キー)を読む。
 // CI には .env.local がなく、ワークフローが環境変数を渡す。
 if (existsSync(".env.local")) {
   process.loadEnvFile(".env.local");
@@ -29,7 +29,7 @@ export default defineConfig({
         },
       },
       {
-        // すべての記録を扱う処理(定期実行の処理の入口など)のテスト。
+        // すべてのデータを扱う処理(定期実行の処理の Route Handler など)のテスト。
         // ほかのテストが終わってから、1ファイルずつ動かす(TST-023)
         extends: true,
         test: {

@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 import { coverage } from "./vitest.coverage.mjs";
 
-// 手元では、.env.local の値(開発のサンドボックスの鍵など)を読む。
+// ローカル環境では、.env.local の値(開発のサンドボックスのシークレットキーなど)を読む。
 // CI には .env.local がなく、ワークフローが環境変数を渡す。
 if (existsSync(".env.local")) {
   process.loadEnvFile(".env.local");

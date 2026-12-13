@@ -4,7 +4,7 @@
 -- 行ごとの決まりは列を分けられず、広げると、アプリケーション手数料の率や Stripe のアカウントの ID まで読めるためである。
 -- 作りの決定は、議事録_2026_1209 と Issue #326 にある。
 -- 行ごとの決まりと、ほかのデータベースの関数の中だけで使う、定義した者の権限で動く関数(今の生産者の id、今の管理者の id)は、データの口に出さない
--- private のスキーマに移す(開発の進め方(CONTRIBUTING.md)の「手元の Supabase」)。
+-- private のスキーマに移す(開発の進め方(CONTRIBUTING.md)の「ローカルの Supabase」)。
 
 -- 行ごとの決まりと、ほかのデータベースの関数の中だけで使う、定義した者の権限で動く関数を置くスキーマ。データの口(supabase/config.toml の [api] の schemas)に
 -- 出さないため、データの口の RPC からは呼べない(Supabase の公式ページ「Row Level Security」の「Use security definer functions」)。

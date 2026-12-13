@@ -3,11 +3,11 @@
 #   unit:        単体テスト(npm test と同じ)を動かし、結果を blob-report/unit.json に書く
 #   integration: 結合テスト(npm run test:integration と同じ)を動かし、結果を blob-report/integration.json に書く
 #   merge:       blob-report の2つの結果を1つにまとめ、coverage/ に一覧(html、json)を書き、ログに一覧(text)を出す
-#   all:         unit、integration、merge の順に動かす(手元で使う。npm run test:coverage)
+#   all:         unit、integration、merge の順に動かす(ローカルで使う。npm run test:coverage)
 # CI は、test と integration のジョブが unit と integration を、coverage のジョブが merge を呼ぶ(.github/workflows/ci.yml)。
 set -euo pipefail
 
-# blob を足すと、既定のレポーターが外れる。ログの出方を変えないよう、既定と同じものを指定する。
+# blob を追加すると、既定のレポーターが外れる。ログの出方を変えないよう、既定と同じものを指定する。
 # GitHub Actions では、既定に github-actions(失敗したテストの注釈)が加わる。
 reporters=(--reporter=default)
 if [ "${GITHUB_ACTIONS:-}" = "true" ]; then

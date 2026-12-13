@@ -14,22 +14,22 @@
 |---|---|---|
 | 文書の地図 | 工程、ゲート、リリースの単位、文書の構成、README の役割 | この節、README の「工程と成果物」 |
 | 要件定義 | 範囲、MVP、フェーズ、利用者と権限、利用の流れ、決済のルール、機能要件、非機能要件、法令と運用の要件、受入条件 | 要件定義書(docs/01-requirements.md) |
-| 基本設計 | システム構成、技術の分担、注文と支払いの状態遷移、決済と送金の流れ、論理データ、認証と認可、外部連携と知らせ、画面一覧と画面遷移、非機能と運用の方式、結合テストの方針、Stripe の動きを確かめる方式検証 | 基本設計書(docs/02-basic-design.md)、ADR、方式検証のコード(spikes/)、要件から設計、テストへの対応表の最初の版(docs/04-test.md。要件の ID と、基本設計の列) |
-| 開発基盤の準備 | Next.js、TypeScript、Tailwind CSS の初期設定、Supabase CLI、環境変数、開発・検証・本番の環境、CI/CD | 設定ファイル、この文書に足す「開発環境の作り方」の節 |
-| 詳細設計 | テーブルの定義、API、Stripe からの通知の処理、RLS と Storage の決まり、トランザクション、冪等性、エラー処理、単体テストの条件 | 機能ごとのマイグレーション、型、テスト |
+| 基本設計 | システム構成、技術の分担、注文と支払いの状態遷移、決済と送金の流れ、論理データ、認証と認可、外部連携と知らせ、画面一覧と画面遷移、非機能と運用の方式、結合テストの方針、Stripe の動作を検証する方式検証 | 基本設計書(docs/02-basic-design.md)、ADR、方式検証のコード(spikes/)、要件から設計、テストへの対応表の最初の版(docs/04-test.md。要件の ID と、基本設計の列) |
+| 開発基盤の準備 | Next.js、TypeScript、Tailwind CSS の初期設定、Supabase CLI、環境変数、開発・検証・本番の環境、CI/CD | 設定ファイル、この文書に追加する「開発環境の作り方」の節 |
+| 詳細設計 | テーブルの定義、API、Stripe からの通知の処理、RLS と Storage のポリシー、トランザクション、冪等性、エラー処理、単体テストの条件 | 機能ごとのマイグレーション、型、テスト |
 | 実装・単体テスト | 画面、API、認証、決済、ファイルの保存、型チェック、Lint | コード(詳細設計のテストを通す) |
 | テスト・品質確認 | 結合テスト、システムテスト、E2E テスト、セキュリティテスト、非機能テスト、受入テスト、回帰テスト | テスト仕様書と結果、対応表のテストの列(docs/04-test.md) |
 | リリース・運用 | 本番のデータベースへの適用、公開、Stripe の本番の設定、監視と通知、決済照合、バックアップと復旧、障害対応、引き渡し | 運用設計書と操作手順書(docs/05-operations.md) |
 
 工程をまたぐ技術の判断は、ADR(docs/adr/)に残す。
 
-基本設計書には、コードを読んでも分からないものを、図と表を中心に書く。要件は写さず、ID で指す。テーブルの列の定義と RLS の決まりは書かず、詳細設計のマイグレーションとテストで書く。画面の配置は書かず、実装した画面で確かめる。
+基本設計書には、コードを読んでも分からないものを、図と表を中心に書く。要件は転記せず、ID で指す。テーブルの列の定義と RLS ポリシーは書かず、詳細設計のマイグレーションとテストで書く。画面の配置は書かず、実装した画面で確認する。
 
 方式検証のコードは spikes/ に置き、本番のコードには使わない。結果は ADR に記録する。
 
-詳細設計は、詳細設計書を作らず、機能ごとのマイグレーション、型、テストで書き、これを正本とする。詳細設計書を納品物として求める契約ではないためである。詳細設計の中身を文書とコードの2か所に書くと、実装を直すたびに文書が古くなり、読む人を誤らせる。マイグレーション、型、テストに書けば、型チェックとテストが通ることで、設計どおりに作られているかを毎回確かめられる。
+詳細設計は、詳細設計書を作らず、機能ごとのマイグレーション、型、テストで書き、これを正本とする。詳細設計書を納品物として求める契約ではないためである。詳細設計の中身を文書とコードの2か所に書くと、実装を修正するたびに文書が古くなり、読む人を誤らせる。マイグレーション、型、テストに書けば、型チェックとテストが通ることで、設計どおりに作られているかを毎回検証できる。
 
-詳細設計と実装・単体テストは、機能ごとに進める。詳細設計(マイグレーション、型、テスト)と実装のコードは同じ PR に入れ、通らないテストを main に入れない。1つの機能をいくつかの PR に分けてもよいが、それぞれの PR に、コードとそのテストを入れる。2つの工程のゲートは、その PR のレビューで確かめる。ほかの機能が終わるのを待たずに、次の機能を始めてよい。テスト・品質確認には、MVP のすべての機能が実装・単体テストのゲートを満たしてから入る。
+詳細設計と実装・単体テストは、機能ごとに進める。詳細設計(マイグレーション、型、テスト)と実装のコードは同じ PR に入れ、通らないテストを main に入れない。1つの機能をいくつかの PR に分けてもよいが、それぞれの PR に、コードとそのテストを入れる。2つの工程のゲートは、その PR のレビューで確認する。ほかの機能が終わるのを待たずに、次の機能を始めてよい。テスト・品質確認には、MVP のすべての機能が実装・単体テストのゲートを満たしてから入る。
 
 表の成果物のファイル名は、工程の順に付けた名前である。詳細設計は文書を作らないため、03 は使わない。
 
@@ -44,7 +44,7 @@
 すべての工程に共通する条件:
 
 - その工程の成果物が確定している。要件定義書と基本設計書は、合意の記録がある。
-- 要件から設計、テストへの対応表が、その工程の分まで埋まっている。対応表は docs/04-test.md に1つだけ置く。基本設計の工程で作り始め(要件の ID と、基本設計の列)、詳細設計、実装・単体テスト、テスト・品質確認の工程でテストの列を埋める。検証方法と受入条件は、要件定義書の要件の表に書き、対応表には写さない。
+- 要件から設計、テストへの対応表が、その工程の分まで埋まっている。対応表は docs/04-test.md に1つだけ置く。基本設計の工程で作り始め(要件の ID と、基本設計の列)、詳細設計、実装・単体テスト、テスト・品質確認の工程でテストの列を埋める。検証方法と受入条件は、要件定義書の要件の表に書き、対応表には転記しない。
 - 未確定事項は、それぞれ、いつ、だれが決めるかが決まっている。
 
 工程ごとの条件:
@@ -53,12 +53,12 @@
 |---|---|
 | 文書の地図 | この節と、README の「工程と成果物」が main に入っている |
 | 要件定義 | すべての要件に、ID、根拠、検証方法(受入条件)がある。MVP の範囲が決まっている |
-| 基本設計 | MVP のすべての要件が、設計のどこかに対応している。注文と支払いの状態遷移が決まっている。結合テストの方針がある。お金の流れの前提(Stripe の動き)を、テスト環境で動かすコードで確かめ、結果を ADR に記録した |
+| 基本設計 | MVP のすべての要件が、設計のどこかに対応している。注文と支払いの状態遷移が決まっている。結合テストの方針がある。お金の流れの前提(Stripe の動作)を、テスト環境で動かすコードで検証し、結果を ADR に記録した |
 | 開発基盤の準備 | 開発・検証・本番の環境が分かれている。PR で、型チェック、Lint、テストが自動で動く |
-| 詳細設計 | 対象の機能の API、通知の処理、RLS に、正常の場合と失敗の場合の動きを確かめるテストがある。実装・単体テストのゲートと一緒に、同じ PR のレビューで確かめる |
+| 詳細設計 | 対象の機能の API、通知の処理、RLS に、正常系と異常系の動作を検証するテストがある。実装・単体テストのゲートと一緒に、同じ PR のレビューで確認する |
 | 実装・単体テスト | 対象の機能の単体テストが通り、レビューが済んでいる |
-| テスト・品質確認 | 重大な不具合が残っていない。受入テストで、主催者が受入条件を確かめた |
-| リリース・運用 | 本番の設定、監視、復旧の手順を、本番で一度確かめた。引き渡しが済んでいる |
+| テスト・品質確認 | 重大な不具合が残っていない。受入テストで、主催者が受入条件を確認した |
+| リリース・運用 | 本番の設定、監視、復旧の手順を、本番で一度確認した。引き渡しが済んでいる |
 
 ### 重大な不具合
 
@@ -108,18 +108,18 @@
 | `TRN-` | 基本設計書の「状態遷移と、決済と送金の流れ」の遷移と条件 | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | TRN-001 |
 | `SYS-` | 基本設計書の「システム構成と技術の分担」の項目 | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | SYS-001 |
 | `ENT-` | 基本設計書の「論理データ」の実体 | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | ENT-001 |
-| `AUTH-` | 基本設計書の「認証と認可」の決まり | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | AUTH-001 |
-| `IF-` | 基本設計書の「外部連携と知らせ」の決まりと、知らせの一覧 | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | IF-001 |
-| `SCR-` | 基本設計書の「画面一覧と画面遷移」の画面と決まり | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | SCR-001 |
-| `OPS-` | 基本設計書の「非機能と運用の方式」の決まりと、処理の一覧 | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | OPS-001 |
-| `TST-` | 基本設計書の「結合テストの方針」のテストの段と決まり | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | TST-001 |
+| `AUTH-` | 基本設計書の「認証と認可」のルール | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | AUTH-001 |
+| `IF-` | 基本設計書の「外部連携と知らせ」のルールと、通知の一覧 | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | IF-001 |
+| `SCR-` | 基本設計書の「画面一覧と画面遷移」の画面とルール | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | SCR-001 |
+| `OPS-` | 基本設計書の「非機能と運用の方式」のルールと、処理の一覧 | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | OPS-001 |
+| `TST-` | 基本設計書の「結合テストの方針」のテストの段階とルール | 3桁 | 基本設計書([02-basic-design.md](docs/02-basic-design.md)) | TST-001 |
 
 - 一度付けた ID は、項目が解決しても変えない。別の項目に使い回さない。
-- 解決した項目は、行を消さずに残し、「確定」と書く。
-- 同じ事項は、1つの文書にだけ書く。ほかの文書からは、その ID で指す。2つの文書に同じ事項があるときは、一方の行を消す。消した行は、解決した項目ではないため、残さない。
+- 解決した項目は、行を削除せずに残し、「確定」と書く。
+- 同じ事項は、1つの文書にだけ書く。ほかの文書からは、その ID で指す。2つの文書に同じ事項があるときは、一方の行を削除する。削除した行は、解決した項目ではないため、残さない。
 - 文章の中では、ID と項目の名前を並べて書く(例: `FR-001(項目の名前)`)。
 - 表の中で指す列(「要件」「影響する箇所」など)は、ID だけでよい(例: FR-001、NFR-001)。
-- 新しい種類の ID を作るときは、すでにある接頭辞と重ならないようにして、この一覧に足す。
+- 新しい種類の ID を作るときは、すでにある接頭辞と重ならないようにして、この一覧に追加する。
 - 決定事項の記録([docs/decisions.md](docs/decisions.md))は、過去の記録のため、番号はそのままにし、ID を付けない。指すときは、項目の名前で指す。
 
 ### GitHub の番号と、文書の書き方
@@ -128,16 +128,16 @@
 |---|---|---|
 | Issue の番号 | 「Issue」を付ける。番号だけを書かない | Issue #26 |
 | PR の番号 | 「PR」を付ける。番号だけを書かない | PR #25 |
-| 文書の版 | 作成中は v0.1、v0.2…。確定で v1.0。確定した版は、範囲(次のフェーズの要件を詳しくするときを含む)や章立てを変えるときだけ、上の桁を上げる(v1.0 → v2.0、v2.1 → v3.0)。下の桁は、上げない。中身の直しでは版を上げず、改訂履歴に行を足す(「[設計書の確定と合意の記録](#設計書の確定と合意の記録)」)。v1.1 や v2.1 のような版は、この決まりの前に付けた版で、そのまま残す | v1.0、v2.0、v3.0 |
-| 文書の参照 | 文書名(ファイル名へのリンク)で指し、版、章や節の番号、Issue と PR の番号では指さない。要件定義書と設計書の中の項目は、見出しへのリンクではなく ID で指す。進め方の文書(AGENTS.md、CONTRIBUTING.md、README.md)の節は、見出しの名前で指してよい。版を書くのは、README.md の「工程と成果物」の表と、特定の版そのものを指す記録(改訂履歴、議事録、PR の「合意の記録」、ADR の背景)だけにする。決まりと仕様の文書には、決まりと仕様だけを書き、いつ、だれが、なぜ変えたか(Issue、PR、版、状態)は記録の側に書く | 要件定義書([01-requirements.md](docs/01-requirements.md)) |
+| 文書の版 | 作成中は v0.1、v0.2…。確定で v1.0。確定した版は、範囲(次のフェーズの要件を詳しくするときを含む)や章立てを変えるときだけ、上の桁を上げる(v1.0 → v2.0、v2.1 → v3.0)。下の桁は、上げない。中身の修正では版を上げず、改訂履歴に行を追加する(「[設計書の確定と合意の記録](#設計書の確定と合意の記録)」)。v1.1 や v2.1 のような版は、このルールの前に付けた版で、そのまま残す | v1.0、v2.0、v3.0 |
+| 文書の参照 | 文書名(ファイル名へのリンク)で指し、版、章や節の番号、Issue と PR の番号では指さない。要件定義書と設計書の中の項目は、見出しへのリンクではなく ID で指す。進め方の文書(AGENTS.md、CONTRIBUTING.md、README.md)の節は、見出しの名前で指してよい。版を書くのは、README.md の「工程と成果物」の表と、特定の版そのものを指す記録(改訂履歴、議事録、PR の「合意の記録」、ADR の背景)だけにする。ルールと仕様の文書には、ルールと仕様だけを書き、いつ、だれが、なぜ変えたか(Issue、PR、版、状態)は記録の側に書く | 要件定義書([01-requirements.md](docs/01-requirements.md)) |
 | 表の項目の参照 | 「1番」のように番号だけで指さない。ID か、項目の名前で指す | `FR-001(項目の名前)` |
 | 用語 | 用語集([glossary.md](docs/glossary.md))の表記で書く。用語集に、要件定義書や基本設計書での表記を書いた用語は、その文書では、そこに書いた表記で書く。用語集にない外部サービスの用語は、そのサービスの公式ドキュメントの表記で書く | 連結アカウント、3D セキュア |
 
 ## 開発環境の作り方
 
-### 手元で動かす
+### ローカルで動かす
 
-入れるもの: Node.js 22(`.nvmrc` と、`package.json` の `engines` で決めてある。22 のほかの版では、`npm ci` が止まる)、npm、Git、Docker(手元の Supabase を動かすため。Docker Desktop など)。
+入れるもの: Node.js 22(`.nvmrc` と、`package.json` の `engines` で決めてある。22 のほかの版では、`npm ci` が止まる)、npm、Git、Docker(ローカルの Supabase を動かすため。Docker Desktop など)。
 
 ```
 git clone https://github.com/tenkunomori-emu/emu-farm-ec.git
@@ -145,7 +145,7 @@ cd emu-farm-ec
 npm ci
 ```
 
-`npm ci` は、`package-lock.json` のとおりの版を入れる。ライブラリを足すときは `npm install <名前>@<版>` を使う(`.npmrc` の `save-exact=true` で、決まった版が `package.json` に入る)。
+`npm ci` は、`package-lock.json` のとおりの版を入れる。ライブラリを追加するときは `npm install <名前>@<版>` を使う(`.npmrc` の `save-exact=true` で、決まった版が `package.json` に入る)。
 
 | すること | コマンド |
 |---|---|
@@ -154,77 +154,77 @@ npm ci
 | Lint | `npm run lint` |
 | 書式を整える(Prettier) | `npm run format` |
 | 書式を確認する | `npm run format:check` |
-| 単体テスト(ローカルの Supabase に接続する。記録をすべて消す) | `npm test` |
+| 単体テスト(ローカルの Supabase に接続する。データをすべて削除する) | `npm test` |
 | 結合テスト(Stripe のサンドボックスを呼ぶ) | `npm run test:integration` |
 | E2E テスト(サイトをビルドして起動し、ブラウザで操作する) | `npm run test:e2e` |
 | テストのカバレッジ(単体テストと結合テストを動かし、通っていない分岐の一覧を作る。下の「テストのカバレッジ」) | `npm run test:coverage` |
 | ミューテーションテスト(コードを壊して単体テストを動かし、テストが失敗しなかった箇所の一覧を作る。下の「ミューテーションテスト」) | `npm run test:mutation` |
 
-結合テストと E2E テストは、`.env.local` の `STRIPE_SECRET_KEY` と `STRIPE_TEST_CONNECTED_ACCOUNT_ID`(開発のサンドボックスの値。「Stripe のサンドボックス」)を使う。E2E テストは、`.env.local` の `TEST_DATABASE_URL` も使い、生産者などの記録を、データベースに直接作る(基本設計書の TST-023)。E2E テストは、`.env.local` の Resend の鍵(下の「メールを送るサービスの鍵」)も使い、Resend のテスト用の宛先 `delivered+e2e-signup@resend.dev` に、登録の確認のメールを送る。`MAIL_ALLOWED_RECIPIENTS` には、自分のメールアドレスと、この宛先をコンマで区切って入れる(基本設計書の OPS-011)。E2E テストを初めて実行する前に、`npx playwright install chromium` で、テストに使うブラウザを入れる。
+結合テストと E2E テストは、`.env.local` の `STRIPE_SECRET_KEY` と `STRIPE_TEST_CONNECTED_ACCOUNT_ID`(開発のサンドボックスの値。「Stripe のサンドボックス」)を使う。E2E テストは、`.env.local` の `TEST_DATABASE_URL` も使い、生産者などのデータを、データベースに直接作成する(基本設計書の TST-023)。E2E テストは、`.env.local` の Resend の API キー(下の「メール送信サービスの API キー」)も使い、Resend のテスト用の宛先 `delivered+e2e-signup@resend.dev` に、登録の確認のメールを送る。`MAIL_ALLOWED_RECIPIENTS` には、自分のメールアドレスと、この宛先をコンマで区切って入れる(基本設計書の OPS-011)。E2E テストを初めて実行する前に、`npx playwright install chromium` で、テストに使うブラウザを入れる。
 
-開発中に、ページの左下に、Next.js が「Issue」の表示を出すことがある。このうち、`<html>` や `<body>` に、サイトのコードにない属性が足された、という表示は、ブラウザの拡張機能がページを書き換えたものである。拡張機能の動かないシークレット ウィンドウで開いて、表示が出ないことを確かめる。サイトのコードで表示を消すことはしない(本当のずれも見えなくなるため)。
+開発中に、ページの左下に、Next.js が「Issue」の表示を出すことがある。このうち、`<html>` や `<body>` に、サイトのコードにない属性が追加された、という表示は、ブラウザの拡張機能がページを書き換えたものである。拡張機能の動かないシークレット ウィンドウで開いて、表示が出ないことを確認する。サイトのコードで表示を削除することはしない(本当のずれも見えなくなるため)。
 
 ### テストのカバレッジ
 
-単体テストと結合テストが、`src` の下のコードのどの分岐を通っているかを測る。数値の基準は付けず、カバレッジの値で CI は失敗しない。一覧は、テストの抜けを見つけるために使う。見つかった抜けを直すかは、一覧を見て決め、直すものは Issue にする。
+単体テストと結合テストが、`src` の下のコードのどの分岐を通っているかを測る。数値の基準は付けず、カバレッジの値で CI は失敗しない。一覧は、テストの抜けを見つけるために使う。見つかった抜けを修正するかは、一覧を見て決め、修正するものは Issue にする。
 
 - CI では、`test` と `integration` のジョブがテストを動かしながら測り、`coverage` のジョブが2つの結果を1つにまとめる。`coverage` のジョブは、マージに必須のチェックではない(下の「main の保護」)。テストが失敗したジョブがあるときは、`coverage` のジョブは動かない。
 - 一覧は、`coverage` のジョブのログ(ファイルごとの割合と、通っていない行)と、そのジョブの成果物 `coverage`(PR の「Checks」から開く実行の画面の「Artifacts」)にある。成果物の `index.html` を開くと、通っていない分岐が色で示される。`coverage-final.json` には、通っていない分岐の場所(ファイルと行)が入っている。
-- 手元では、`npm run test:coverage` が、単体テスト、結合テスト、まとめの順に動かし、`coverage/` に同じ一覧を作る。単体テストと結合テストの前の準備(ローカルの Supabase の起動、`.env.local` の Stripe の鍵)が要る。
+- ローカルでは、`npm run test:coverage` が、単体テスト、結合テスト、まとめの順に動かし、`coverage/` に同じ一覧を作る。単体テストと結合テストの前の準備(ローカルの Supabase の起動、`.env.local` の Stripe のシークレットキー)が要る。
 - 設定は、`vitest.coverage.mts` に置き、単体テストと結合テストの設定から読む。コマンドは、`scripts/test-coverage.sh` にまとめてある。
 
 この一覧で分からないこと:
 
-- データベースの関数と、行ごとの決まり(RLS)の分岐。測るのは TypeScript だけである。データベースの関数は pgTAP で確かめており、pgTAP の抜けは、この一覧に出ない。
-- E2E テストでしか通らないコード(ページ、画面の部品)。E2E テストは別のプロセスでサイトを動かすため測らず、0% と出る。ページの中に分岐が残っている場所の目印として使う。
+- データベースの関数と、RLS ポリシーの分岐。測るのは TypeScript だけである。データベースの関数は pgTAP で検証しており、pgTAP の抜けは、この一覧に出ない。
+- E2E テストでしか通らないコード(ページ、画面のコンポーネント)。E2E テストは別のプロセスでサイトを動かすため測らず、0% と出る。ページの中に分岐が残っている場所の目印として使う。
 
 ### ミューテーションテスト
 
-単体テストが、誤りのあるコードで本当に失敗するかを確かめる。カバレッジは、テストが行を通ったことしか示さず、通っても結果を確かめていないテストを見つけられない。ミューテーションテストの道具(Stryker)は、コードを1か所ずつ壊し(条件を逆にする、値を変える、処理を消すなど)、単体テストを動かして、テストが失敗しなかった箇所の一覧を作る。
+単体テストが、バグのあるコードで本当に失敗するかを検証する。カバレッジは、テストが行を通ったことしか示さず、通っても結果を検証していないテストを見つけられない。ミューテーションテストのツール(Stryker)は、コードを1か所ずつ壊し(条件を逆にする、値を変える、処理を削除するなど)、単体テストを動かして、テストが失敗しなかった箇所の一覧を作る。
 
-- 対象は、`src` の下の `.ts` のコードである。画面(`.tsx`)は、単体テストがなく E2E テストで確かめるため、対象にしない。結合テストは、壊すたびに Stripe のサンドボックスを呼ぶため、動かさない。
+- 対象は、`src` の下の `.ts` のコードである。画面(`.tsx`)は、単体テストがなく E2E テストで検証するため、対象にしない。結合テストは、壊すたびに Stripe のサンドボックスを呼ぶため、動かさない。
 - 壊した箇所ごとに、その箇所を通った単体テストだけを動かす。単体テストは1つのデータベースを共有するため、同時には動かさない。
-- 全体は、GitHub Actions の `mutation` のワークフローで調べる。手で起動するワークフローで、PR では動かない。Actions の画面で `mutation` を選び、「Run workflow」で、調べるモジュール(`all` はすべて)を選んで起動する。モジュールごとに別のジョブで動かすため、1つのモジュールのテストの失敗や時間で、ほかのモジュールは止まらない。`src` の下にモジュールを足したときは、ワークフローの一覧と、起動の画面の選択肢(`workflow_dispatch` の `options`)の両方に足す。一覧に足し忘れると、どのジョブの対象にもならないファイルを示して、ワークフローが止まる。選択肢にだけ足すと、そのモジュールを選んで起動したときに止まる。
-- 一覧は、ジョブのログ(テストが失敗しなかった箇所と、ファイルごとの表)と、成果物 `mutation-<モジュール>` の `mutation.html` にある。一覧は、すべての箇所を調べ終えたときにだけ書かれ、ジョブの時間の上限(6時間)で止まったときは残らない。ログには、10秒ごとに進み具合と残りの時間の見込み(`remaining`)が出る。起動して数分のうちに見込みを見て、上限を超えるときは取り消し、そのモジュールの対象をフォルダーやファイルで分けて、ワークフローの一覧に足す。
-- 一覧を見て、お金の額、向き、権限の確かめ、状態の分岐で、テストが失敗しなかった箇所は、すべてテストを直す。それ以外で直さない箇所は、理由を Issue に書く。壊しても結果が変わらない箇所(あとの処理が同じ値を返すなど)は、テストの抜けではない。スコアは目標にしない。
-- PR では、足したり直したりした処理のうち、間違えると困る部分(お金の額、向き、権限の確かめ、状態の分岐)を手元で壊し、テストが失敗することを確かめ、PR の「確かめたこと」に書く。`STRYKER_MUTATE=<ファイル> npm run test:mutation` で、そのファイルだけを調べられる(手元の Supabase の起動が要る)。値は glob のパターンとして読まれるため、`[producerId]` のような角かっこを含むパスは、`[[]producerId[]]` と書く。合うファイルがないと、Stryker は警告だけを出して何も壊さずに終わるため、ログの `Instrumented 1 source file(s) with <数> mutant(s)` の数が0でないことを確かめる。
+- 全体は、GitHub Actions の `mutation` のワークフローで調べる。手で起動するワークフローで、PR では動かない。Actions の画面で `mutation` を選び、「Run workflow」で、調べるモジュール(`all` はすべて)を選んで起動する。モジュールごとに別のジョブで動かすため、1つのモジュールのテストの失敗や時間で、ほかのモジュールは止まらない。`src` の下にモジュールを追加したときは、ワークフローの一覧と、起動の画面の選択肢(`workflow_dispatch` の `options`)の両方に追加する。一覧に追加し忘れると、どのジョブの対象にもならないファイルを示して、ワークフローが止まる。選択肢にだけ追加すると、そのモジュールを選んで起動したときに止まる。
+- 一覧は、ジョブのログ(テストが失敗しなかった箇所と、ファイルごとの表)と、成果物 `mutation-<モジュール>` の `mutation.html` にある。一覧は、すべての箇所を調べ終えたときにだけ書かれ、ジョブの時間の上限(6時間)で止まったときは残らない。ログには、10秒ごとに進み具合と残りの時間の見込み(`remaining`)が出る。起動して数分のうちに見込みを見て、上限を超えるときは取り消し、そのモジュールの対象をフォルダーやファイルで分けて、ワークフローの一覧に追加する。
+- 一覧を見て、お金の額、向き、権限チェック、状態の分岐で、テストが失敗しなかった箇所は、すべてテストを修正する。それ以外で修正しない箇所は、理由を Issue に書く。壊しても結果が変わらない箇所(あとの処理が同じ値を返すなど)は、テストの抜けではない。スコアは目標にしない。
+- PR では、追加したり直したりした処理のうち、間違えると困る部分(お金の額、向き、権限チェック、状態の分岐)をローカルで壊し、テストが失敗することを確認し、PR の「確認したこと」に書く。`STRYKER_MUTATE=<ファイル> npm run test:mutation` で、そのファイルだけを調べられる(ローカルの Supabase の起動が要る)。値は glob のパターンとして読まれるため、`[producerId]` のような角かっこを含むパスは、`[[]producerId[]]` と書く。合うファイルがないと、Stryker は警告だけを出して何も壊さずに終わるため、ログの `Instrumented 1 source file(s) with <数> mutant(s)` の数が0でないことを確認する。
 - 設定は、`stryker.config.mjs` に置く。結果は `reports/mutation/` に書く。
-- `package.json` の `overrides` で、Stryker が使う minimatch と qs を、勧告が直った版にしている。Stryker 10.1.1 が指定する版(minimatch 10.2 系、qs 6.15.1)には直った版がないためである。Stryker の新しい版が直った版を使うようになったら、`overrides` を外す。
+- `package.json` の `overrides` で、Stryker が使う minimatch と qs を、勧告が修正済みの版にしている。Stryker 10.1.1 が指定する版(minimatch 10.2 系、qs 6.15.1)には修正済みの版がないためである。Stryker の新しい版が修正済みの版を使うようになったら、`overrides` を外す。
 
 この一覧で分からないこと:
 
-- データベースの関数と、行ごとの決まり(RLS)。データベースの関数は、pgTAP のテストと、関数を一時的に変える確かめで確かめる。
-- E2E テストと結合テストでしか確かめていないコード。
+- データベースの関数と、RLS ポリシー。データベースの関数は、pgTAP のテストと、関数を一時的に変更する検証で確認する。
+- E2E テストと結合テストでしか検証していないコード。
 
-### 手元の Supabase
+### ローカルの Supabase
 
-開発の環境のデータベース、認証、ファイルの保存は、手元で動かす Supabase を使う(基本設計書の OPS-006)。Supabase CLI は、`npm ci` で、決まった版が入る。Docker を起動してから、次のコマンドを使う。
+開発の環境のデータベース、認証、ファイルの保存は、ローカルで動かす Supabase を使う(基本設計書の OPS-006)。Supabase CLI は、`npm ci` で、決まった版が入る。Docker を起動してから、次のコマンドを使う。
 
 | すること | コマンド |
 |---|---|
 | Supabase を起動する(初回は、Docker のイメージを取るため、数分かかる) | `npm run db:start` |
-| Supabase を止める(記録は残る) | `npm run db:stop` |
-| 手元のデータベースを作り直し、マイグレーションを当て直す(記録はすべて消える。下の「マイグレーションを当て直す」) | `npx supabase db reset` |
+| Supabase を止める(データは残る) | `npm run db:stop` |
+| ローカルのデータベースを作り直し、マイグレーションを適用し直す(データはすべて削除される。下の「マイグレーションを適用し直す」) | `npx supabase db reset` |
 | データベースのテスト(pgTAP) | `npm run db:test` |
-| データベースの型を作り直す(先に、下の「マイグレーションを当て直す」のとおり当て直す) | `npm run db:types` |
+| データベースの型を作り直す(先に、下の「マイグレーションを適用し直す」のとおり適用し直す) | `npm run db:types` |
 
-初回は、起動したあとに、URL と鍵を置くファイル `.env.local` を作る。`.env.example` を `.env.local` の名前で写し、`npx supabase status -o env` の表示から、`PUBLISHABLE_KEY` と `SECRET_KEY` の値を写す。`.env.local` は、コミットしない(`.gitignore` で除いてある)。名前に `NEXT_PUBLIC_` を付けない(ビルドに埋め込まない。基本設計書の AUTH-005)。ブラウザに渡すのは、Stripe の公開可能キー(`STRIPE_PUBLISHABLE_KEY`)だけで、サーバーが、求めのたびに、鍵の置き間違いを確かめてから画面に渡す(OPS-010)。
+初回は、起動したあとに、URL と API キーを置くファイル `.env.local` を作る。`.env.example` を `.env.local` の名前でコピーし、`npx supabase status -o env` の表示から、`PUBLISHABLE_KEY` と `SECRET_KEY` の値をコピーする。`.env.local` は、コミットしない(`.gitignore` で除いてある)。名前に `NEXT_PUBLIC_` を付けない(ビルドに埋め込まない。基本設計書の AUTH-005)。ブラウザに渡すのは、Stripe の公開可能キー(`STRIPE_PUBLISHABLE_KEY`)だけで、サーバーが、リクエストのたびに、キーの設定ミスを確認してから画面に渡す(OPS-010)。
 
 - Supabase の設定は、`supabase/config.toml` に置く。新しい登録を受け付けない設定(`[auth]` の `enable_signup = false`。基本設計書の AUTH-005)は、変えない。Supabase Auth にメールを送らせない設定(`[auth.hook.send_email]`。基本設計書の AUTH-021)も、変えない。Supabase Auth は、メールを送る代わりに、何もしないデータベースの関数(`auth_send_email_hook`)を呼ぶ。
-- 新しい表、ビュー、シーケンス、関数は、権限(GRANT)を書くまで、データの口から届かない。既定で付く権限を、`supabase/config.toml` の `[api]` の `auto_expose_new_tables = false` と、最初のマイグレーション(`supabase/migrations/` の、名前が `default_privileges` で終わるファイル)で外してあり、届かないことを、`supabase/tests/database/default_privileges.test.sql` が確かめる(設定の値そのものは、確かめない)。この3つは、変えない。使う立場(`anon`、`authenticated`、`service_role`)への GRANT を、その表や関数を作るマイグレーションに書く。使わない立場には、書かない。行ごとの決まり(RLS)やビューの中で呼ぶ関数は、その求めの立場が使う、として扱う(関数の実行の権限は、`public` 以外のスキーマでも、既定では付かない)。
-- 行ごとの決まり(RLS)と、ほかのデータベースの関数の中だけで使い、定義した者の権限(`security definer`)で動く関数は、データの口に出さない `private` のスキーマに置く(Supabase の公式ページ「Row Level Security」の「Use security definer functions」)。`public` に置くと、実行の権限を出した立場が、データの口の RPC で、行ごとの決まりを通り抜けて直接呼べるためである。行ごとの決まりの中で呼ぶ立場には、`private` のスキーマの使用(`USAGE`)と、その関数の実行の権限を出す。`private` は、`supabase/config.toml` の `[api]` の `schemas` に足さない。サイトから RPC で呼ぶ関数は、`public` に置く。
+- 新しいテーブル、ビュー、シーケンス、関数は、権限(GRANT)を書くまで、Data API からアクセスできない。既定で付く権限を、`supabase/config.toml` の `[api]` の `auto_expose_new_tables = false` と、最初のマイグレーション(`supabase/migrations/` の、名前が `default_privileges` で終わるファイル)で外してあり、アクセスできないことを、`supabase/tests/database/default_privileges.test.sql` が検証する(設定の値そのものは、検証しない)。この3つは、変えない。使うロール(`anon`、`authenticated`、`service_role`)への GRANT を、そのテーブルや関数を作るマイグレーションに書く。使わないロールには、書かない。RLS ポリシーやビューの中で呼ぶ関数は、そのリクエストのロールが使う、として扱う(関数の実行の権限は、`public` 以外のスキーマでも、既定では付かない)。
+- RLS ポリシーと、ほかのデータベースの関数の中だけで使い、定義した者の権限(`security definer`)で動く関数は、Data API に公開しない `private` のスキーマに置く(Supabase の公式ページ「Row Level Security」の「Use security definer functions」)。`public` に置くと、実行権限を付与したロールが、Data API の RPC で、RLS をバイパスして直接呼べるためである。RLS ポリシーの中で呼ぶロールには、`private` のスキーマの使用(`USAGE`)と、その関数の実行権限を付与する。`private` は、`supabase/config.toml` の `[api]` の `schemas` に追加しない。サイトから RPC で呼ぶ関数は、`public` に置く。
 - データベースのテストは、`supabase/tests/database/` に、`<名前>.test.sql` の名前で置く。
-- 単体テスト(`npm test`)も、データベースは置き換えず、ローカルの Supabase に接続する(基本設計書の TST-004)。Supabase を起動してから実行する。接続先(`SUPABASE_URL`、`TEST_DATABASE_URL`、`TEST_MAILBOX_URL`)がローカルでないときは、テストは何もせずに止まる。
-- `npm test` は、ローカルの Supabase の記録を、すべて消す。すべての記録を扱う処理のテスト(下の「フォルダの決まり」の `*.serial.test.ts`)が、テストごとに消すためである。残したい記録は、ローカルの Supabase に置かない。
-- マイグレーションを当て直す: 手元の Supabase は、2回目からの起動(`npm run db:start`)では、マイグレーションを当てない。当てるのは、データベースを初めて作ったときだけである。マイグレーションを足したとき、直したとき、マイグレーションの違うブランチに切り替えたときは、`npx supabase db reset` で手元のデータベースを作り直してから、データベースの型を作り、テストを動かす。当て直さないと、古いデータベースから型を作り、古いデータベースでテストが動く。`npx supabase migration up` は使わない。まだ当てていないマイグレーションだけを当てるため、すでに当てたマイグレーションのファイルを直しても、当て直されない。`npx supabase db reset` の途中に出る `no files matched pattern: supabase/seed.sql` の警告は、種のデータのファイル(`supabase/config.toml` の `[db.seed]`)を置いていないためで、当て直しは最後まで進む。
-- データベースの型(`src/lib/supabase/database.types.ts`)は、マイグレーションを当て直した手元の Supabase のデータベースから `npm run db:types` で作り、手で直さない。マイグレーションと同じコミットに入れる。CI の test ジョブが、作り直した型との違いを確かめる。
-- データベースの型を作る仕組みは、`RETURNS TABLE` の列も、1つの値を返す関数(`returns uuid`、`returns text` など)の戻り値も、null にならない型にする。null を含む型になるのは、型(`create type`)の項目だけである。型を返す関数で行がないときは、データの口は null ではなく、項目がすべて null の行を返す。
+- 単体テスト(`npm test`)も、データベースはモックせず、ローカルの Supabase に接続する(基本設計書の TST-004)。Supabase を起動してから実行する。接続先(`SUPABASE_URL`、`TEST_DATABASE_URL`、`TEST_MAILBOX_URL`)がローカルでないときは、テストは何もせずに止まる。
+- `npm test` は、ローカルの Supabase のデータを、すべて削除する。すべてのデータを扱う処理のテスト(下の「フォルダ構成」の `*.serial.test.ts`)が、テストごとに削除するためである。残したいデータは、ローカルの Supabase に置かない。
+- マイグレーションを適用し直す: ローカルの Supabase は、2回目からの起動(`npm run db:start`)では、マイグレーションを適用しない。適用するのは、データベースを初めて作ったときだけである。マイグレーションを追加したとき、修正したとき、マイグレーションの違うブランチに切り替えたときは、`npx supabase db reset` でローカルのデータベースを作り直してから、データベースの型を作り、テストを動かす。適用し直さないと、古いデータベースから型を作り、古いデータベースでテストが動く。`npx supabase migration up` は使わない。まだ適用していないマイグレーションだけを適用するため、すでに適用したマイグレーションのファイルを修正しても、再適用されない。`npx supabase db reset` の途中に出る `no files matched pattern: supabase/seed.sql` の警告は、シードデータのファイル(`supabase/config.toml` の `[db.seed]`)を置いていないためで、再適用は最後まで進む。
+- データベースの型(`src/lib/supabase/database.types.ts`)は、マイグレーションを適用し直したローカルの Supabase のデータベースから `npm run db:types` で作り、手で修正しない。マイグレーションと同じコミットに入れる。CI の test ジョブが、作り直した型との違いを確認する。
+- データベースの型生成(`supabase gen types`)は、`RETURNS TABLE` の列も、1つの値を返す関数(`returns uuid`、`returns text` など)の戻り値も、null にならない型にする。null を含む型になるのは、型(`create type`)の項目だけである。型を返す関数で行がないときは、Data API は null ではなく、項目がすべて null の行を返す。
 - サイトから呼ぶ新しい関数が、null になりうる値を返すときは、型(`create type`)で返す。
-- データベースの関数の中で、テーブルのすべての行を消す、または書き換えるときは、`where true` を付ける。Supabase は、データの口(Data API)から呼ばれた接続で、`where` のない `delete` と `update` を断る(エラーコード 21000「DELETE requires a WHERE clause」)。定義した者の権限(`security definer`)で動く関数の中でも、断られる。pgTAP のテストは、データの口を通らないため、この誤りを見つけられない。データの口から関数を呼ぶテスト(ローカルの Supabase に接続する単体テスト、結合テスト、E2E テスト)で確かめる。
-- 行ごとの決まり(RLS)やほかの関数の中で使うために1つの値で返す関数を、サイトから呼ぶときは、呼ぶ処理を1つの関数にまとめ、その戻り値の型に null を書き、null のときのテストを書く(例: `src/modules/account/login.ts` の `currentMemberId`、`src/modules/account/account-kind.ts` の `activeAccountKind`)。
-- `SUPABASE_` で始まる環境変数と、`.env.local` などのファイルの値は、`supabase/config.toml` の設定より優先される(Supabase の公式ページ「Migrating to Supabase CLI v3」)。`.env.local` には、`.env.example` にある項目のほかに、`SUPABASE_` で始まる項目を足さない。
-- 手元の Supabase は、決まったポート(54321 など。`supabase/config.toml` にある)を使う。ほかのプロジェクトの手元の Supabase が動いていると、起動できない。そのプロジェクトのフォルダで止めてから、起動する。
-- 手元の Supabase は、同じネットワークのほかの機器からも届き、鍵は、だれの手元でも同じ値である。外のネットワーク(店の Wi-Fi など)では、動かしたままにしない。本番の記録は、置かない(基本設計書の OPS-013)。
+- データベースの関数の中で、テーブルのすべての行を削除する、または書き換えるときは、`where true` を付ける。Supabase は、Data APIから呼ばれた接続で、`where` のない `delete` と `update` を拒否する(エラーコード 21000「DELETE requires a WHERE clause」)。定義した者の権限(`security definer`)で動く関数の中でも、拒否される。pgTAP のテストは、Data API を通らないため、このエラーを検出できない。Data API から関数を呼ぶテスト(ローカルの Supabase に接続する単体テスト、結合テスト、E2E テスト)で検証する。
+- RLS ポリシーやほかの関数の中で使うために1つの値で返す関数を、サイトから呼ぶときは、呼ぶ処理を1つの関数にまとめ、その戻り値の型に null を書き、null のときのテストを書く(例: `src/modules/account/login.ts` の `currentMemberId`、`src/modules/account/account-kind.ts` の `activeAccountKind`)。
+- `SUPABASE_` で始まる環境変数と、`.env.local` などのファイルの値は、`supabase/config.toml` の設定より優先される(Supabase の公式ページ「Migrating to Supabase CLI v3」)。`.env.local` には、`.env.example` にある項目のほかに、`SUPABASE_` で始まる項目を追加しない。
+- ローカルの Supabase は、決まったポート(54321 など。`supabase/config.toml` にある)を使う。ほかのプロジェクトのローカルの Supabase が動いていると、起動できない。そのプロジェクトのフォルダで止めてから、起動する。
+- ローカルの Supabase は、同じネットワークのほかの機器からもアクセスでき、API キーは、どの開発者の環境でも同じ値である。外のネットワーク(店の Wi-Fi など)では、動かしたままにしない。本番のデータは、置かない(基本設計書の OPS-013)。
 
 ### 検証環境と本番環境
 
@@ -249,7 +249,7 @@ npm ci
 - 検証環境: main へのマージで、`supabase/migrations/` に変更があるときに、自動的に適用される。Vercel のデプロイと並行して実行されるため、マイグレーションは、適用前のコードでも動く変更にする(列の削除や名前の変更は、それを使わなくするコードの変更と、別の PR に分ける)。
 - 本番環境: Promote の前に、次の手順で適用する。
   1. GitHub の Actions で、`migrate` のワークフローを、main ブランチで手動で起動する(Run workflow)。
-  2. `production-plan` のジョブのログで、`supabase db push --dry-run` が表示したマイグレーションの一覧を確認する。あわせて、実行のコミットが、Promote するコミットと同じであること(main の先頭が、検証環境で確認したコミットであること)を確かめる。違うときは、承認しない。
+  2. `production-plan` のジョブのログで、`supabase db push --dry-run` が表示したマイグレーションの一覧を確認する。あわせて、実行のコミットが、Promote するコミットと同じであること(main の先頭が、検証環境で確認したコミットであること)を確認する。違うときは、承認しない。
   3. `production` のジョブを承認する(Review deployments)。承認すると、`production-plan` と同じコミットのマイグレーションが適用される。
   4. `production` のジョブが成功したことを確認してから、Promote する。
 
@@ -273,16 +273,16 @@ Supabase の Free プランのプロジェクトは、1週間使われないと�
 | 対象 | 設定 |
 |---|---|
 | Supabase(両方のプロジェクト) | リージョンは東京(ap-northeast-1)。Data API は有効にし、新しいテーブルへの API アクセスの自動付与と、RLS の自動有効化は無効にする(RLS は、テーブルを作るマイグレーションで有効にする。ダッシュボードの設定に頼ると、ローカル環境と CI で同じ結果にならないため)。IP address forwarding を有効にする(AUTH-001)。レガシー API キー(anon、service_role)を無効にする(AUTH-005)。無効にしたレガシー API キーの値は、どこにも置かない |
-| Vercel(両方のプロジェクト) | Production Branch は main。Ignored Build Step は「Only build production」。Deployment Protection は、Vercel Authentication を All Deployments に適用する。環境変数 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SECRET_KEY`、`APP_ENV`、`SITE_URL`、`LINK_TOKEN_SECRET`、`CRON_SECRET` は、Production 環境にだけ設定する(Preview 環境には設定しない)。`SITE_URL` は、そのプロジェクトの変わらない URL。`LINK_TOKEN_SECRET` は `openssl rand -base64 32`、`CRON_SECRET` は `openssl rand -hex 32` で、プロジェクトごとに別の値を作る(OPS-009)。Settings → Security の OIDC Federation は、有効のままにする(無効だと、BotID の確かめが失敗し、申し込みを受け付けない)。Firewall に、回数の制限のルールを7つ作る(AUTH-043)。会員の登録の申し込み、ログイン、管理者のログイン、パスワードの再設定の申し込み、2段階認証の確認、2段階認証の手段の登録、生産者の招待を受ける画面の送信の回数を、別々に数えるためである。1つ目は、Firewall → Rules → + Add Rule で、名前は「signup rate limit」、If は「Request Path」「Equals」「/signup」と「Method」「Equals」「POST」、Then は「Rate Limit」(Fixed Window、Time Window は 600 秒、Request Limit は 10、Key は IP)、超えたときの応答は「Too Many Requests (429)」。2つ目は、名前を「login rate limit」、Request Path を「/login」にし、ほかは1つ目と同じにする。3つ目は、名前を「password reset rate limit」、Request Path を「/password-reset」にし、ほかは1つ目と同じにする。4つ目は、名前を「admin login rate limit」、Request Path を「/admin/login」にし、ほかは1つ目と同じにする。5つ目は、名前を「second factor rate limit」、Request Path を「/second-factor」にし、ほかは1つ目と同じにする。6つ目は、名前を「second factor methods rate limit」、Request Path を「/second-factor/methods」にし、ほかは1つ目と同じにする。7つ目は、名前を「producer invitation rate limit」、Request Path を「/producer-invitation」にし、ほかは1つ目と同じにする(同意の送信と、新しいリンクを送らせる求めを、一緒に数える)。保存したあと、Review Changes → Publish で反映する。BotID は Basic(既定)のままにし、Deep Analysis は有効にしない |
-| Vercel(本番のプロジェクト) | 「Auto-assign Custom Production Domains」を無効にする。Resend の鍵(`RESEND_API_KEY`)、送り元(`MAIL_FROM`。`天空の森エミュー牧場 <noreply@mail.tenkunomori-emu.com>`)、Resend の知らせの署名の鍵(`RESEND_WEBHOOK_SECRET`)は、本番の送信元のドメイン(下の Resend の行)を確認してから、リリース・運用の工程で設定する。`MAIL_ALLOWED_RECIPIENTS` は設定しない(本番は、どの宛先にも送る。OPS-011) |
-| Vercel(検証のプロジェクト) | Cron Jobs を無効にする(Disable Cron Jobs。cron を含むデプロイを作るまで、この設定は表示されない)。環境変数 `STRIPE_SECRET_KEY` と `STRIPE_PUBLISHABLE_KEY` に、検証のサンドボックスのシークレットキーと公開可能キーを、Production 環境にだけ設定する。環境変数 `RESEND_API_KEY`(検証の鍵。下の「メールを送るサービスの鍵」)、`MAIL_FROM`(`天空の森エミュー牧場 <noreply@staging-mail.tenkunomori-emu.com>`)、`MAIL_ALLOWED_RECIPIENTS`(検証環境で人が確かめるときに使う、会員と管理者のメールアドレスと、届かないことを確かめるテスト用の宛先 `bounced@resend.dev`。サイトは完全に一致する宛先だけに送るため、`+` を付けたアドレスも1つずつ入れる)、`RESEND_WEBHOOK_SECRET`(下の「メールを送るサービスの鍵」の「Resend の知らせ」)、`STRIPE_WEBHOOK_SECRET`(下の「Stripe のサンドボックス」の「Stripe の知らせ(Webhook)」)を、Production 環境にだけ設定する(OPS-011)。Protection Bypass for Automation のシークレットを1つ作る(「Stripe のサンドボックス」の「検証環境の Webhook」) |
-| Resend | Domains に、送信元のドメインを環境ごとに1つ足す。検証は `staging-mail.tenkunomori-emu.com`、本番は `mail.tenkunomori-emu.com`(リリース・運用の工程で足す)。ドメイン本体ではなくサブドメインにし、環境で分けるのは、検証のテストのメールが本番の送り元の評判に響かないようにするためと、サイトの表示に使うドメイン本体の DNS の記録とぶつからないようにするためである。Region は Tokyo (ap-northeast-1)、Custom Return-Path は既定の `send` にする。Tracking options(click、open)は有効にしない(メールのリンクを Resend を通る形に書き換えさせないため。リンクは、ログインと本人の確かめに使う。AUTH-015)。Enable receiving は有効にしない(このサイトは受信箱を持たず、問い合わせはサイトの中で受け、返事もサイトから送る。FR-188、FR-191)。送り元のアドレスを `noreply` にするのも、返信を受け取れないためである。DNS の記録は、Manual setup で示される値を、下の Vercel(ドメイン)の行のとおりに足す。Auto configure は使わない(Resend に、Vercel のチームへの許可を渡すため) |
-| Vercel(ドメイン `tenkunomori-emu.com`) | Vercel で買い、DNS は Vercel で管理する(引き渡しまでは開発者の名義)。Domains → `tenkunomori-emu.com` → DNS Records に、送信元のドメインごとに、Resend の Manual setup が示す3つの記録を足す。DKIM の TXT(`resend._domainkey.<サブドメイン>`)と、SPF の CNAME 2つ(`rsend.<サブドメイン>`、`send.<サブドメイン>`)で、値は Resend の画面から写す(ドメインごとに違う)。ドメイン本体には、DMARC の TXT(Name は `_dmarc`、値は `v=DMARC1; p=none;`)を1つだけ置く(サブドメインにも当てはまる)。足したら、Resend のドメインが Verified になることを確かめる |
-| GitHub | Environment を3つ作る(`staging`、`production-plan`、`production`)。どれも、デプロイできるブランチを main だけにし、シークレット `SUPABASE_DB_URL` に、その環境の Supabase のセッションプーラーの接続文字列を置く(GitHub Actions は IPv6 で接続できないため、直接接続の接続文字列は使わない)。`production` には、required reviewers を設定し、管理者によるバイパスを無効にする。Actions のシークレット `RESEND_API_KEY` に、CI の Resend の鍵を置く(TST-009) |
+| Vercel(両方のプロジェクト) | Production Branch は main。Ignored Build Step は「Only build production」。Deployment Protection は、Vercel Authentication を All Deployments に適用する。環境変数 `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SECRET_KEY`、`APP_ENV`、`SITE_URL`、`LINK_TOKEN_SECRET`、`CRON_SECRET` は、Production 環境にだけ設定する(Preview 環境には設定しない)。`SITE_URL` は、そのプロジェクトの変わらない URL。`LINK_TOKEN_SECRET` は `openssl rand -base64 32`、`CRON_SECRET` は `openssl rand -hex 32` で、プロジェクトごとに別の値を作る(OPS-009)。Settings → Security の OIDC Federation は、有効のままにする(無効だと、BotID の検証が失敗し、申し込みを受け付けない)。Firewall に、レート制限のルールを7つ作る(AUTH-043)。会員の登録の申し込み、ログイン、管理者のログイン、パスワードの再設定の申し込み、2段階認証の確認、2段階認証の認証要素の登録、生産者の招待を受ける画面の送信の回数を、別々に数えるためである。1つ目は、Firewall → Rules → + Add Rule で、名前は「signup rate limit」、If は「Request Path」「Equals」「/signup」と「Method」「Equals」「POST」、Then は「Rate Limit」(Fixed Window、Time Window は 600 秒、Request Limit は 10、Key は IP)、超えたときのレスポンスは「Too Many Requests (429)」。2つ目は、名前を「login rate limit」、Request Path を「/login」にし、ほかは1つ目と同じにする。3つ目は、名前を「password reset rate limit」、Request Path を「/password-reset」にし、ほかは1つ目と同じにする。4つ目は、名前を「admin login rate limit」、Request Path を「/admin/login」にし、ほかは1つ目と同じにする。5つ目は、名前を「second factor rate limit」、Request Path を「/second-factor」にし、ほかは1つ目と同じにする。6つ目は、名前を「second factor methods rate limit」、Request Path を「/second-factor/methods」にし、ほかは1つ目と同じにする。7つ目は、名前を「producer invitation rate limit」、Request Path を「/producer-invitation」にし、ほかは1つ目と同じにする(同意の送信と、新しいリンクを送らせるリクエストを、一緒に数える)。保存したあと、Review Changes → Publish で反映する。BotID は Basic(既定)のままにし、Deep Analysis は有効にしない |
+| Vercel(本番のプロジェクト) | 「Auto-assign Custom Production Domains」を無効にする。Resend の API キー(`RESEND_API_KEY`)、送信元(`MAIL_FROM`。`天空の森エミュー牧場 <noreply@mail.tenkunomori-emu.com>`)、Resend の Webhook の署名シークレット(`RESEND_WEBHOOK_SECRET`)は、本番の送信元のドメイン(下の Resend の行)を確認してから、リリース・運用の工程で設定する。`MAIL_ALLOWED_RECIPIENTS` は設定しない(本番は、どの宛先にも送る。OPS-011) |
+| Vercel(検証のプロジェクト) | Cron Jobs を無効にする(Disable Cron Jobs。cron を含むデプロイを作るまで、この設定は表示されない)。環境変数 `STRIPE_SECRET_KEY` と `STRIPE_PUBLISHABLE_KEY` に、検証のサンドボックスのシークレットキーと公開可能キーを、Production 環境にだけ設定する。環境変数 `RESEND_API_KEY`(検証の API キー。下の「メール送信サービスの API キー」)、`MAIL_FROM`(`天空の森エミュー牧場 <noreply@staging-mail.tenkunomori-emu.com>`)、`MAIL_ALLOWED_RECIPIENTS`(検証環境で人が確認するときに使う、会員と管理者のメールアドレスと、届かないことを確認するテスト用の宛先 `bounced@resend.dev`。サイトは完全に一致する宛先だけに送るため、`+` を付けたアドレスも1つずつ入れる)、`RESEND_WEBHOOK_SECRET`(下の「メール送信サービスの API キー」の「Resend の Webhook」)、`STRIPE_WEBHOOK_SECRET`(下の「Stripe のサンドボックス」の「Stripe の Webhook」)を、Production 環境にだけ設定する(OPS-011)。Protection Bypass for Automation のシークレットを1つ作る(「Stripe のサンドボックス」の「検証環境の Webhook」) |
+| Resend | Domains に、送信元のドメインを環境ごとに1つ追加する。検証は `staging-mail.tenkunomori-emu.com`、本番は `mail.tenkunomori-emu.com`(リリース・運用の工程で追加する)。ドメイン本体ではなくサブドメインにし、環境で分けるのは、検証のテストのメールが本番の送信元の評判に響かないようにするためと、サイトの表示に使うドメイン本体の DNS レコードと競合しないようにするためである。Region は Tokyo (ap-northeast-1)、Custom Return-Path は既定の `send` にする。Tracking options(click、open)は有効にしない(メールのリンクを Resend を通る形に書き換えさせないため。リンクは、ログインと本人の確認に使う。AUTH-015)。Enable receiving は有効にしない(このサイトは受信箱を持たず、問い合わせはサイトの中で受け、返事もサイトから送る。FR-188、FR-191)。送信元のアドレスを `noreply` にするのも、返信を受け取れないためである。DNS レコードは、Manual setup で示される値を、下の Vercel(ドメイン)の行のとおりに追加する。Auto configure は使わない(Resend に、Vercel のチームへの許可を渡すため) |
+| Vercel(ドメイン `tenkunomori-emu.com`) | Vercel で買い、DNS は Vercel で管理する(引き渡しまでは開発者の名義)。Domains → `tenkunomori-emu.com` → DNS Records に、送信元のドメインごとに、Resend の Manual setup が示す3つのレコードを追加する。DKIM の TXT(`resend._domainkey.<サブドメイン>`)と、SPF の CNAME 2つ(`rsend.<サブドメイン>`、`send.<サブドメイン>`)で、値は Resend の画面からコピーする(ドメインごとに違う)。ドメイン本体には、DMARC の TXT(Name は `_dmarc`、値は `v=DMARC1; p=none;`)を1つだけ置く(サブドメインにも当てはまる)。追加したら、Resend のドメインが Verified になることを確認する |
+| GitHub | Environment を3つ作る(`staging`、`production-plan`、`production`)。どれも、デプロイできるブランチを main だけにし、シークレット `SUPABASE_DB_URL` に、その環境の Supabase のセッションプーラーの接続文字列を置く(GitHub Actions は IPv6 で接続できないため、直接接続の接続文字列は使わない)。`production` には、required reviewers を設定し、管理者によるバイパスを無効にする。Actions のシークレット `RESEND_API_KEY` に、CI の Resend の API キーを置く(TST-009) |
 
 ### Stripe のサンドボックス
 
-Stripe のサンドボックスは、開発、CI、検証の3つを持ち、鍵を分ける(基本設計書の TST-022、OPS-009)。本番の Stripe の鍵と設定は、リリース・運用の工程で行う。
+Stripe のサンドボックスは、開発、CI、検証の3つを持ち、API キーを分ける(基本設計書の TST-022、OPS-009)。本番の Stripe の API キーと設定は、リリース・運用の工程で行う。
 
 | サンドボックス | 使う環境 | `STRIPE_SECRET_KEY` の置き場所 |
 |---|---|---|
@@ -290,7 +290,7 @@ Stripe のサンドボックスは、開発、CI、検証の3つを持ち、鍵�
 | `emu-farm-ec-ci` | CI | GitHub の Actions のシークレット(このリポジトリのブランチからの PR にだけ渡す。TST-009) |
 | `emu-farm-ec-staging` | 検証環境 | Vercel の検証のプロジェクトの Production 環境 |
 
-公開可能キー(`STRIPE_PUBLISHABLE_KEY`。`pk_test_` で始まるもの)は、生産者の画面の Stripe の部品を読み込むときに使う。シークレットキーと同じサンドボックスの値を、開発は `.env.local` に、検証は Vercel の検証のプロジェクトの Production 環境に置く。違うサンドボックスの鍵を組み合わせると、部品は読み込めない(鍵の初めの文字では見分けられない)。CI は、Actions の変数 `STRIPE_PUBLISHABLE_KEY` に置く(E2E テストが、部品を読み込もうとさせ、読み込めないときの表示を確かめるため。IF-102、TST-039)。公開可能キーはブラウザに渡す値のため、シークレットではなく変数に置く。
+公開可能キー(`STRIPE_PUBLISHABLE_KEY`。`pk_test_` で始まるもの)は、生産者の画面の Stripe のコンポーネントを読み込むときに使う。シークレットキーと同じサンドボックスの値を、開発は `.env.local` に、検証は Vercel の検証のプロジェクトの Production 環境に置く。違うサンドボックスのキーを組み合わせると、コンポーネントは読み込めない(キーのプレフィックスでは見分けられない)。CI は、Actions の変数 `STRIPE_PUBLISHABLE_KEY` に置く(E2E テストが、コンポーネントを読み込もうとさせ、読み込めないときの表示を確認するため。IF-102、TST-039)。公開可能キーはブラウザに渡す値のため、シークレットではなく変数に置く。
 
 **サンドボックスの作り方**
 
@@ -312,7 +312,7 @@ Stripe のダッシュボードの Sandboxes で作る。「Copy live account to
    node --env-file=.env.local scripts/create-test-connected-account.mjs
    ```
 
-   開発のサンドボックスのほかでは、鍵をファイルに保存せず、コマンドの行にも書かない(シェルの履歴に残るため)。`read -rs STRIPE_SECRET_KEY && export STRIPE_SECRET_KEY` で、画面に出さずに入れてから、`node scripts/create-test-connected-account.mjs` を実行する。`unset STRIPE_SECRET_KEY` は、手順4が終わってから実行する。手順3も、同じ形(`--env-file` を付けない)で実行する。
+   開発のサンドボックスのほかでは、シークレットキーをファイルに保存せず、コマンドの行にも書かない(シェルの履歴に残るため)。`read -rs STRIPE_SECRET_KEY && export STRIPE_SECRET_KEY` で、画面に出さずに入れてから、`node scripts/create-test-connected-account.mjs` を実行する。`unset STRIPE_SECRET_KEY` は、手順4が終わってから実行する。手順3も、同じ形(`--env-file` を付けない)で実行する。
 
 2. リンクを5分以内に開き、次のテスト用の値で入力する。実在の人の情報は入れない。
 
@@ -328,7 +328,7 @@ Stripe のダッシュボードの Sandboxes で作る。「Copy live account to
 
    氏名、商品の説明、明細書表記などの欄は、テスト用とわかる値を入れる。
 
-3. 連結アカウントの ID を付けて実行し、`カード決済: active`、`入金: active` と表示されることを確かめる。Stripe が確認しているときは、待つように表示されるので、数分待ってから、もう一度実行する。入力が足りないときは、新しいリンクが表示されるので、2 に戻る。
+3. 連結アカウントの ID を付けて実行し、`カード決済: active`、`入金: active` と表示されることを確認する。Stripe が確認しているときは、待つように表示されるので、数分待ってから、もう一度実行する。入力が足りないときは、新しいリンクが表示されるので、2 に戻る。
 
    ```
    node --env-file=.env.local scripts/create-test-connected-account.mjs acct_...
@@ -338,19 +338,19 @@ Stripe のダッシュボードの Sandboxes で作る。「Copy live account to
 
 **検証環境の Webhook**
 
-検証のプロジェクトは All Deployments で保護しているため、Stripe と Resend の Webhook は、Protection Bypass for Automation のシークレットを、送信先の URL のクエリパラメーター `x-vercel-protection-bypass` に付けて受ける(ADR-0013)。シークレットがない求めは、`302`(Vercel のログインの画面への転送)になり、Stripe と Resend は失敗として扱う。
+検証のプロジェクトは All Deployments で保護しているため、Stripe と Resend の Webhook は、Protection Bypass for Automation のシークレットを、送信先の URL のクエリパラメーター `x-vercel-protection-bypass` に付けて受ける(ADR-0013)。シークレットがないリクエストは、`302`(Vercel のログイン画面へのリダイレクト)になり、Stripe と Resend は失敗として扱う。
 
 - シークレットは、Stripe と Resend の送信先の URL のほかには置かない。テストには渡さない(TST-010)。
 - 本番のプロジェクトには、シークレットを作らない(ADR-0013)。
 
-**Stripe の知らせ(Webhook)**
+**Stripe の Webhook**
 
-Stripe の知らせは、入口 `/api/webhooks/stripe` で受け、署名を確かめてから受ける(基本設計書の IF-042)。送信先と署名の鍵 `STRIPE_WEBHOOK_SECRET` は、検証と本番に1つずつ作る(OPS-009)。ローカル環境と CI には外から届かないため、送信先を作らない。テストは、テスト用の鍵で署名した知らせで確かめる(TST-019)。鍵がない環境では、入口は知らせを受け付けず、500 を返す。
+Stripe の Webhook イベントは、エンドポイント `/api/webhooks/stripe` で受信し、署名を検証してから処理する(基本設計書の IF-042)。送信先と署名シークレット `STRIPE_WEBHOOK_SECRET` は、検証と本番に1つずつ作る(OPS-009)。ローカル環境と CI には外から届かないため、送信先を作らない。テストは、テスト用のシークレットで署名したイベントで検証する(TST-019)。署名シークレットがない環境では、エンドポイントはイベントを受け付けず、500 を返す。
 
-Stripe のダッシュボードでは、送信先の範囲を1つしか選べないため、送信先は API で作る(`scripts/create-stripe-event-destination.mjs`)。スクリプトは、形を thin、範囲を「Your account」と「Connected accounts」の両方、イベントの種類を基本設計書の IF-049〜IF-053 の種類にして作る(IF-042)。IF-049〜IF-053 の種類を変えたときは、スクリプトの種類も直す。
+Stripe のダッシュボードでは、送信先の範囲を1つしか選べないため、送信先は API で作る(`scripts/create-stripe-event-destination.mjs`)。スクリプトは、形を thin、範囲を「Your account」と「Connected accounts」の両方、イベントの種類を基本設計書の IF-049〜IF-053 の種類にして作る(IF-042)。IF-049〜IF-053 の種類を変えたときは、スクリプトの種類も修正する。
 
 1. 送信先の URL は、`https://emu-farm-ec-staging.vercel.app/api/webhooks/stripe?x-vercel-protection-bypass=<シークレット>` である(上の「検証環境の Webhook」のシークレット)。
-2. リポジトリの直下で、検証のサンドボックスの鍵と、1 の URL を、画面とシェルの履歴に出さずに入れ、送信先を作る。表示された署名の鍵(`whsec_` で始まる値)は、Stripe があとから返さないため、次の手順で使うまで画面を閉じない。
+2. リポジトリの直下で、検証のサンドボックスのシークレットキーと、1 の URL を、画面とシェルの履歴に出さずに入れ、送信先を作る。表示された署名シークレット(`whsec_` で始まる値)は、Stripe があとから返さないため、次の手順で使うまで画面を閉じない。
 
    ```
    read -rs STRIPE_SECRET_KEY && export STRIPE_SECRET_KEY
@@ -359,45 +359,45 @@ Stripe のダッシュボードでは、送信先の範囲を1つしか選べな
    unset STRIPE_SECRET_KEY STRIPE_WEBHOOK_URL
    ```
 
-3. 署名の鍵を、Vercel の検証のプロジェクトの環境変数 `STRIPE_WEBHOOK_SECRET` に、Production 環境にだけ設定する。
+3. 署名シークレットを、Vercel の検証のプロジェクトの環境変数 `STRIPE_WEBHOOK_SECRET` に、Production 環境にだけ設定する。
 4. Vercel で、検証のプロジェクトを再デプロイする(環境変数は、デプロイのときに読まれるため)。
-5. 知らせが届き、記録が変わることを、人が確かめる(TST-020)。
+5. Webhook イベントが届き、データが更新されることを、人が確認する(TST-020)。
 
-検証の送信先は、Webhook の入口が検証環境にデプロイされたあと(入口を足した PR のマージのあと)に作る。入口がない間に作ると、知らせは届かず、Stripe が送り直し続けるためである。本番の送信先と `STRIPE_WEBHOOK_SECRET` は、本番の Stripe の鍵と一緒に、リリース・運用の工程で、本番のプロジェクトの保護の設定を Standard Protection に変えたあとに作る(Resend の知らせと同じ。ADR-0013 の「影響とリスク」)。
+検証の送信先は、Webhook エンドポイントが検証環境にデプロイされたあと(エンドポイントを追加した PR のマージのあと)に作る。エンドポイントがない間に作ると、イベントは届かず、Stripe が再送し続けるためである。本番の送信先と `STRIPE_WEBHOOK_SECRET` は、本番の Stripe の API キーと一緒に、リリース・運用の工程で、本番のプロジェクトの保護の設定を Standard Protection に変えたあとに作る(Resend の Webhook と同じ。ADR-0013 の「影響とリスク」)。
 
-### メールを送るサービスの鍵
+### メール送信サービスの API キー
 
-メールを送るサービス(Resend)の鍵は、環境ごとに分ける(基本設計書の OPS-009)。どれも、Resend のダッシュボードの API Keys で作り、Permission は「Sending access」にする。ローカル環境と CI の送り元は `onboarding@resend.dev` で、送れる宛先は、Resend のアカウントのメールアドレスと、Resend のテスト用の宛先(`delivered@resend.dev` など)だけである。検証と本番は、確認した送信元のドメイン(上の「ダッシュボードで行う設定」の Resend の行)から送る。
+メール送信サービス(Resend)の API キーは、環境ごとに分ける(基本設計書の OPS-009)。どれも、Resend のダッシュボードの API Keys で作り、Permission は「Sending access」にする。ローカル環境と CI の送信元は `onboarding@resend.dev` で、送れる宛先は、Resend のアカウントのメールアドレスと、Resend のテスト用の宛先(`delivered@resend.dev` など)だけである。検証と本番は、確認した送信元のドメイン(上の「ダッシュボードで行う設定」の Resend の行)から送る。
 
-| 鍵の名前 | 使う環境 | `RESEND_API_KEY` の置き場所 |
+| API キーの名前 | 使う環境 | `RESEND_API_KEY` の置き場所 |
 |---|---|---|
 | `emu-farm-ec-development` | ローカル環境 | `.env.local`(画面とシェルの履歴に出さずに入れる。`read -rs RESEND_KEY && printf 'RESEND_API_KEY=%s\n' "$RESEND_KEY" >> .env.local && unset RESEND_KEY`) |
 | `emu-farm-ec-ci` | CI | GitHub の Actions のシークレット(このリポジトリのブランチからの PR にだけ渡す。TST-009) |
 | `emu-farm-ec-staging` | 検証環境 | Vercel の検証のプロジェクトの Production 環境 |
 
-本番の鍵は、送信元のドメインを確認してから、リリース・運用の工程で作る。
+本番の API キーは、送信元のドメインを確認してから、リリース・運用の工程で作る。
 
-**Resend の知らせ(Webhook)**
+**Resend の Webhook**
 
-メールが届かなかったことは、Resend の知らせで受ける(基本設計書の IF-107)。入口は `/api/webhooks/resend` で、署名を確かめてから受ける(TST-037)。送信先と署名の鍵は、検証と本番に1つずつ作る(OPS-009)。ローカル環境と CI には外から届かないため、送信先を作らない。テストは、テスト用の鍵で署名した求めで確かめる。
+メールが届かなかったことは、Resend の Webhook で受信する(基本設計書の IF-107)。エンドポイントは `/api/webhooks/resend` で、署名を検証してから処理する(TST-037)。送信先と署名シークレットは、検証と本番に1つずつ作る(OPS-009)。ローカル環境と CI には外から届かないため、送信先を作らない。テストは、テスト用のシークレットで署名したリクエストで検証する。
 
-1. Resend のダッシュボードの Webhooks で、送信先を足す。
+1. Resend のダッシュボードの Webhooks で、送信先を追加する。
 2. Endpoint URL に、検証では `https://emu-farm-ec-staging.vercel.app/api/webhooks/resend?x-vercel-protection-bypass=<シークレット>` を入れる(上の「Stripe のサンドボックス」の「検証環境の Webhook」と同じシークレット)。本番では `<本番の URL>/api/webhooks/resend` を入れる(本番のプロジェクトには、シークレットを作らない)。
 3. Events は、`email.bounced`、`email.suppressed`、`email.failed` の3つだけを選ぶ。
-4. 作った送信先の署名の鍵(`whsec_` で始まる値)を、Vercel のそのプロジェクトの環境変数 `RESEND_WEBHOOK_SECRET` に、Production 環境にだけ設定する。
+4. 作った送信先の署名シークレット(`whsec_` で始まる値)を、Vercel のそのプロジェクトの環境変数 `RESEND_WEBHOOK_SECRET` に、Production 環境にだけ設定する。
 5. Vercel で、そのプロジェクトを再デプロイする(環境変数は、デプロイのときに読まれるため)。
 
-本番の送信先と `RESEND_WEBHOOK_SECRET` は、本番の鍵と一緒に、リリース・運用の工程で、本番のプロジェクトの保護の設定を Standard Protection に変えたあとに作る。公開の前に作ると、知らせは `302` になり、受けられない(ADR-0013 の「影響とリスク」)。
+本番の送信先と `RESEND_WEBHOOK_SECRET` は、本番の API キーと一緒に、リリース・運用の工程で、本番のプロジェクトの保護の設定を Standard Protection に変えたあとに作る。公開の前に作ると、Webhook は `302` になり、受けられない(ADR-0013 の「影響とリスク」)。
 
-### フォルダの決まり
+### フォルダ構成
 
 | フォルダ | 置くもの |
 |---|---|
-| `src/app/` | 画面と、求めを受ける入口(基本設計書([02-basic-design.md](docs/02-basic-design.md))の SYS-050)。入口は、だれの求めかを確かめ、モジュールを呼ぶだけにする |
+| `src/app/` | 画面と、リクエストを受ける Server Action と Route Handler(基本設計書([02-basic-design.md](docs/02-basic-design.md))の SYS-050)。Server Action と Route Handler は、だれのリクエストかを確認し、モジュールを呼ぶだけにする |
 | `src/modules/<モジュール>/` | サーバーの処理。基本設計書の「モジュールの境界」の10個のモジュールごとに、1つのフォルダにする(下の表) |
-| `src/lib/` | どのモジュールのデータも持たない、共通の道具 |
-| `supabase/` | Supabase の設定(`config.toml`。手元の Supabase と、検証と本番のプロジェクトの設定の元(基本設計書の OPS-016))、マイグレーション(`migrations/`)、データベースのテスト(`tests/database/`)、マイグレーションで入れる最初のデータの元のファイル(`data/`。運賃表の CSV など) |
-| `tests/` | 結合テスト(`integration/`)、E2E テスト(`e2e/`)、テストの道具(`support/`。ローカルの Supabase への接続、テストの記録を作る関数、置き換えたメール送信サービス、ローカルのメールサーバーに届いたメールを調べる関数) |
+| `src/lib/` | どのモジュールのデータも持たない、共通のユーティリティ |
+| `supabase/` | Supabase の設定(`config.toml`。ローカルの Supabase と、検証と本番のプロジェクトの設定の元(基本設計書の OPS-016))、マイグレーション(`migrations/`)、データベースのテスト(`tests/database/`)、マイグレーションで入れる最初のデータの元のファイル(`data/`。運賃表の CSV など) |
+| `tests/` | 結合テスト(`integration/`)、E2E テスト(`e2e/`)、テストヘルパー(`support/`。ローカルの Supabase への接続、テストデータを作る関数、メール送信サービスのモック、ローカルのメールサーバーに届いたメールを調べる関数) |
 | `spikes/` | 方式検証のコード。サイトのコードではなく、型チェック、Lint、書式の確認の対象から外してある |
 
 | フォルダ | モジュール |
@@ -413,10 +413,10 @@ Stripe のダッシュボードでは、送信先の範囲を1つしか選べな
 | `src/modules/admin/` | 管理者の機能(SYS-041) |
 | `src/modules/stripe/` | Stripe の窓口(SYS-042) |
 
-- ほかのモジュールを使うときは、そのモジュールのフォルダの `index.ts` が出すものだけを読み込む(`@/modules/<モジュール>`)。フォルダの中のファイルを、直接読み込まない。データを持つモジュールだけがそのデータを書く決まり(基本設計書の SYS-043)を、読み込みの形でも守るためである。
+- ほかのモジュールを使うときは、そのモジュールのフォルダの `index.ts` が出すものだけを読み込む(`@/modules/<モジュール>`)。フォルダの中のファイルを、直接読み込まない。データを持つモジュールだけがそのデータを書くルール(基本設計書の SYS-043)を、読み込みの形でも守るためである。
 - 単体テストは、テストするファイルの隣に、`<ファイル名>.test.ts` の名前で置く。
-- テストは、そのテストが作った記録だけを使う(基本設計書の TST-023)。すべての記録を扱う処理(定期実行の処理など)のテストは、`<ファイル名>.serial.test.ts` の名前で置く。この名前のテストは、ほかのテストと同時に動かず、テストごとに、記録をすべて消してから始める。E2E テストで、すべての記録に関わるもの(オーナーを作るテストなど)は、`tests/e2e/<ファイル名>.serial.spec.ts` の名前で置く。この名前のファイルは、ほかの E2E テストが終わってから動く(playwright.config.ts の chromium-serial)。記録は消さない。この名前のファイルどうしは同時に動くことがあるため、1つのファイルにまとめ、2つ目のファイルを作らない。
-- テストの道具(`tests/support/`)は、テストの記録を作るために、モジュールのフォルダの中のファイルを、直接読み込んでよい。
+- テストは、そのテストが作ったデータだけを使う(基本設計書の TST-023)。すべてのデータを扱う処理(定期実行の処理など)のテストは、`<ファイル名>.serial.test.ts` の名前で置く。この名前のテストは、ほかのテストと同時に動かず、テストごとに、データをすべて削除してから始める。E2E テストで、すべてのデータに関わるもの(オーナーを作るテストなど)は、`tests/e2e/<ファイル名>.serial.spec.ts` の名前で置く。この名前のファイルは、ほかの E2E テストが終わってから動く(playwright.config.ts の chromium-serial)。データは削除しない。この名前のファイルどうしは同時に動くことがあるため、1つのファイルにまとめ、2つ目のファイルを作らない。
+- テストヘルパー(`tests/support/`)は、テストデータを作るために、モジュールのフォルダの中のファイルを、直接読み込んでよい。
 
 ## 流れ
 
@@ -434,10 +434,10 @@ Stripe のダッシュボードでは、送信先の範囲を1つしか選べな
    ```
    git push -u origin <ブランチ名>
    ```
-5. GitHubでPRを、下書き(Draft)で作る。テンプレートの項目を書き、`Closes #番号` で Issue と結び付ける。マージのあとに行う完了の条件(検証環境で人が確かめる項目など)が残る Issue は、`Refs #番号` で結び付け、残りを終えてから手で閉じる。
+5. GitHubでPRを、下書き(Draft)で作る。テンプレートの項目を書き、`Closes #番号` で Issue と結び付ける。マージのあとに行う完了の条件(検証環境で人が確認する項目など)が残る Issue は、`Refs #番号` で結び付け、残りを終えてから手で閉じる。
 6. 書き終わったら、「Ready for review」を押す。AI がレビューのコメントを書く(下の「AI のレビュー」)。
-7. 指摘を確かめて、直すか、直さない理由を返信する。プッシュしたら、そのコミットでもう一度レビューを受ける(下の「レビュー」)。
-8. 作業する人が判断して、マージする。マージ後、ブランチは削除する。版を確定するPRは、合意してからマージする。作成中の版のPRと、確定した版の中身を直すPRは、議事録で報告すれば、会議の前でもマージしてよい(下の「設計書の確定と合意の記録」)。
+7. 指摘を確認して、修正するか、修正しない理由を返信する。プッシュしたら、そのコミットでもう一度レビューを受ける(下の「レビュー」)。
+8. 作業する人が判断して、マージする。マージ後、ブランチは削除する。版を確定するPRは、合意してからマージする。作成中の版のPRと、確定した版の中身を修正するPRは、議事録で報告すれば、会議の前でもマージしてよい(下の「設計書の確定と合意の記録」)。
 
 ## Issue(作業の単位)
 
@@ -465,12 +465,12 @@ Stripe のダッシュボードでは、送信先の範囲を1つしか選べな
 
 工程の成果物が「確定」するまでを、1つのマイルストーンとする(例: `基本設計書 v1.0(02-basic-design.md)確定`)。マイルストーンの進み具合で、工程がどこまで進んだかが分かる。
 
-確定した版の範囲や章立てを変えて、版を上げるときも、次の版を1つのマイルストーンとし(例: `要件定義書 v3.0(01-requirements.md)確定`)、その版に入れる変更の Issue を集める。版を確定するのは、そのマイルストーンの最後の Issue の PR とする(状態を「確定」にし、改訂履歴に書く)。それより前の PR では、状態を「作成中」のままにする。前の版のマイルストーンに開いた Issue が残っている場合は、次の版のマイルストーンに移してから、前の版のマイルストーンを閉じる。確定した版の中身の直しは、マイルストーンに集めない(「[設計書の確定と合意の記録](#設計書の確定と合意の記録)」)。
+確定した版の範囲や章立てを変えて、版を上げるときも、次の版を1つのマイルストーンとし(例: `要件定義書 v3.0(01-requirements.md)確定`)、その版に入れる変更の Issue を集める。版を確定するのは、そのマイルストーンの最後の Issue の PR とする(状態を「確定」にし、改訂履歴に書く)。それより前の PR では、状態を「作成中」のままにする。前の版のマイルストーンに開いた Issue が残っている場合は、次の版のマイルストーンに移してから、前の版のマイルストーンを閉じる。確定した版の中身の修正は、マイルストーンに集めない(「[設計書の確定と合意の記録](#設計書の確定と合意の記録)」)。
 
 ### 新しくメンバーが加わったら
 
 1. [README](README.md) の「工程と成果物」の表と、この文書の「[工程とゲート](#工程とゲート)」を読む。
-2. この文書の「[開発環境の作り方](#開発環境の作り方)」に沿って、手元でサイトを動かす。
+2. この文書の「[開発環境の作り方](#開発環境の作り方)」に沿って、ローカルでサイトを動かす。
 3. 担当する Issue を、会議で決める。
 4. この文書の「流れ」に沿って、PR を出す。
 
@@ -505,7 +505,7 @@ Stripe のダッシュボードでは、送信先の範囲を1つしか選べな
 
 PR は、マージの前に、ほかの開発者(AI を含む)のレビューを受ける。プッシュしたら、そのコミットでもう一度レビューを受ける。AI のレビューが動かない PR の扱いは、下の「AI のレビュー」のとおり。
 
-指摘は、正しいとは限らない。作業する人が確かめて、直すか、直さない理由を返信する。対応したスレッドは Resolve する。どの指摘をマージの前に直すかは、作業する人が判断する。
+指摘は、正しいとは限らない。作業する人が確認して、修正するか、修正しない理由を返信する。対応したスレッドは Resolve する。どの指摘をマージの前に修正するかは、作業する人が判断する。
 
 マージの条件のうち、GitHub の設定で止まるものは、下の「main の保護」のとおり。
 
@@ -522,7 +522,7 @@ PR を下書きから「Ready for review」にすると、AI がレビューの�
 - 最初から「Ready for review」の状態で出したPRでも、動かない。その場合は、一度下書きに戻して、「Ready for review」を押す。
 - AI の指摘の扱いは、上の「レビュー」のとおり。
 - AI は、議事録のように、このリポジトリにないものは、確認できない。コメントの「確認できなかったこと」も読む。
-- 設定ファイル(`.github/workflows/claude-review.yml`)を直すPRでは、AI のレビューは動かない。`main` にある設定ファイルと、中身が同じでないと、動かない仕組みのため。この場合は、作業する人が、自分で確かめる。
+- 設定ファイル(`.github/workflows/claude-review.yml`)を修正するPRでは、AI のレビューは動かない。`main` にある設定ファイルと、中身が同じでないと、動かない仕組みのため。この場合は、作業する人が、自分で確認する。
 
 ## 設計書の確定と合意の記録
 
@@ -532,21 +532,21 @@ PR を下書きから「Ready for review」にすると、AI がレビューの�
 2. 「Ready for review」にして、レビューを受ける(上の「レビュー」)。
 3. 決めた中身を、その日の議事録の「報告した事項」に書く。会議での主催者への説明は、マージのあとでもよい。版を確定するPRでは、全体を会議で説明し、合意してからマージする。
 4. PRの「合意の記録」欄に、議事録の名前を書く。報告したPRは `議事録_2026_1110(報告。異議がなければ合意とする)` のように書き、版を確定するPRは合意した議事録の名前(例: `議事録_2026_1025`)を書く。議事録の名前にはリンクを張らない。
-5. そのPRで文書の版か状態を変える場合と、確定した版の中身を直す場合は、その文書の改訂履歴に、版、状態、内容、議事録の名前を書く。版か状態を変える場合は、README.md の「工程と成果物」の表の、その文書の行も直す。版を確定する場合は、状態を「確定」にする。
+5. そのPRで文書の版か状態を変える場合と、確定した版の中身を修正する場合は、その文書の改訂履歴に、版、状態、内容、議事録の名前を書く。版か状態を変える場合は、README.md の「工程と成果物」の表の、その文書の行も修正する。版を確定する場合は、状態を「確定」にする。
 6. マージする。版を確定するPRは、マージのあと、マージのコミットにタグを付ける(「名前と番号の付け方(一覧)」の「タグ」の行)。
 
-- 主催者の合意が必要な変更は、要件の中身(要件定義書の版の確定を含む)。作成中の版のPRは、決めた中身を議事録の「報告した事項」に書けば、会議の前でも、レビューが済めばマージしてよい。会議で異議がなければ合意とする。異議があれば、話し合って決め直し、次のPRで直す。版を確定するときは、全体を会議で主催者に説明し、異議がなければ合意とする。サイトが完成するまで、設計と進め方のルールの変更は、開発者が会議で合意して決め、議事録の「報告した事項」で主催者に知らせる。
-- 書き方の直し、リンクの修正、手引きの整理、合意済みの内容の反映、コードは、AI のレビューと作業する人の確認で進めてよい。
+- 主催者の合意が必要な変更は、要件の中身(要件定義書の版の確定を含む)。作成中の版のPRは、決めた中身を議事録の「報告した事項」に書けば、会議の前でも、レビューが済めばマージしてよい。会議で異議がなければ合意とする。異議があれば、話し合って決め直し、次のPRで修正する。版を確定するときは、全体を会議で主催者に説明し、異議がなければ合意とする。サイトが完成するまで、設計と進め方のルールの変更は、開発者が会議で合意して決め、議事録の「報告した事項」で主催者に知らせる。
+- 書き方の修正、リンクの修正、手引きの整理、合意済みの内容の反映、コードは、AI のレビューと作業する人の確認で進めてよい。
 - 合意の記録を書く場所は、PRの「合意の記録」欄と、文書の改訂履歴だけにする。[決定事項の記録](docs/decisions.md)には、新しい行を追加しない。
 - 「確定」は、合意した版にだけ付ける。
 - 文書の指し方は、PR と Issue でも、「名前と番号の付け方(一覧)」の「文書の参照」の行のとおりにする。
-- 確定した版の中身に、誤りや、今の作り(コード、テスト、ADR、確かめた結果)との違いが分かったときは、気づいた時点で直す。あとの版にためない。ためた直しは忘れられ、その間、正本の文書が誤ったままになるためである。直し方は、文書と、変更の種類で分ける。
-  - 設計(基本設計書)の誤りと、今の作りとの違い: 設計書と今の作りが違うときは、要件と設計の理由から、どちらが正しいかを先に判断する。設計書が正しいときは、コードとテストを直す。設計書が誤っているときは、設計書を正しい動きに直し、コードとテストを設計書に合わせる。設計書にない動きを書き足すときも、正しいかを判断してから書き、今のコードの動きをそのまま書かない。コードの誤りを、設計書に写さないためである。コードとテストの直しは、すでにマージしたコードのときは、気づいた時点で Issue を作り、次の機能に進む前に行う。違いを生む変更と同じ PR で、文書のその ID を直す。すでにマージした変更との違いと、今の作りとの違いがない誤り(文書の中の食い違い、ID の指し誤りなど)は、気づいた時点で Issue を作り、次の機能に進む前に直す。設計は開発者に一任されているため、開発者が決め、その日の議事録の「報告した事項」に書く。
-  - 要件(要件定義書)の中身: 主催者の合意が要ることは、変えない(上の「主催者の合意が必要な変更」の行)。ただし、合意を待つ間、文書を誤ったままにせず、作業も止めない。実装、レビュー、読み返しで、要件の誤りや抜けが分かったときは、設計の行と同じ時期に、要件定義書を直す(違いを生む変更があるときは、同じ PR で。ないときは、気づいた時点で Issue を作り、次の機能に進む前に)。直したことは、その日の議事録の「報告した事項」に書き、会議で主催者に知らせる。会議で異議がなければ、合意とする(作成中の版の PR と同じ扱い)。主催者は、動くものを見て判断するため、異議は、あとから出ることがある。そのときも、話し合って決め直し、次の PR で直す。開発者だけでは決められず、主催者の判断が要る事項は、`要確認` のラベルを付けた Issue にして、会議で確かめる(「[ラベル](#ラベル)」)。主催者の求めで要件を足す、変えるときは、会議で決め、議事録の「合意した内容」に書いて、すぐに直す。その求めが、範囲を変えるときに当たる場合は、版を上げる(下の「版を上げるのは」の行)。
-  - 意味の変わらない書き方の直し: 気づいた時点で直す。改訂履歴には、書かない。
-  - 中身を直したときは、版は上げず、状態も「確定」のままにする。改訂履歴に、版(今の版のまま)、状態、内容(日付と、直した ID)、議事録の名前の行を足す。報告した直しは、議事録の名前を `議事録_2026_1110(報告。異議がなければ合意とする)` のように書き、合意した直しと見分けられるようにする。直しの PR は、決めた中身を議事録の「報告した事項」に書けば、会議の前でも、レビューが済めばマージしてよい(作成中の版の PR と同じ扱い)。
-  - 確定した時点の文は、確定のときに付けたタグ(例: `basic-design-v1.0`)で読める。そのあとの直しは、改訂履歴と、その PR で読む。
-- 版を上げるのは、範囲や章立てを変えるときだけにする。範囲を変えるときとは、要件定義書の「範囲とフェーズ」が、版を上げると決めているときである(フェーズの中身や順を変えるとき、今の範囲に入れていないものを足すとき、次のフェーズの要件を詳しくするとき(「[リリースの単位](#リリースの単位)」))。手順は、「[マイルストーン](#マイルストーン)」と、「名前と番号の付け方(一覧)」の「文書の版」の行のとおり。
+- 確定した版の中身に、誤りや、今の作り(コード、テスト、ADR、確認した結果)との違いが分かったときは、気づいた時点で修正する。あとの版にためない。ためた修正は忘れられ、その間、正本の文書が誤ったままになるためである。修正の方法は、文書と、変更の種類で分ける。
+  - 設計(基本設計書)の誤りと、今の作りとの違い: 設計書と今の作りが違うときは、要件と設計の理由から、どちらが正しいかを先に判断する。設計書が正しいときは、コードとテストを修正する。設計書が誤っているときは、設計書を正しい動作に修正し、コードとテストを設計書に合わせる。設計書にない動作を追記するときも、正しいかを判断してから書き、今のコードの動作をそのまま書かない。コードの誤りを、設計書に転記しないためである。コードとテストの修正は、すでにマージしたコードのときは、気づいた時点で Issue を作り、次の機能に進む前に行う。違いを生む変更と同じ PR で、文書のその ID を修正する。すでにマージした変更との違いと、今の作りとの違いがない誤り(文書の中の食い違い、ID の指し誤りなど)は、気づいた時点で Issue を作り、次の機能に進む前に修正する。設計は開発者に一任されているため、開発者が決め、その日の議事録の「報告した事項」に書く。
+  - 要件(要件定義書)の中身: 主催者の合意が要ることは、変えない(上の「主催者の合意が必要な変更」の行)。ただし、合意を待つ間、文書を誤ったままにせず、作業も止めない。実装、レビュー、読み返しで、要件の誤りや抜けが分かったときは、設計の行と同じ時期に、要件定義書を修正する(違いを生む変更があるときは、同じ PR で。ないときは、気づいた時点で Issue を作り、次の機能に進む前に)。修正したことは、その日の議事録の「報告した事項」に書き、会議で主催者に知らせる。会議で異議がなければ、合意とする(作成中の版の PR と同じ扱い)。主催者は、動くものを見て判断するため、異議は、あとから出ることがある。そのときも、話し合って決め直し、次の PR で修正する。開発者だけでは決められず、主催者の判断が要る事項は、`要確認` のラベルを付けた Issue にして、会議で確認する(「[ラベル](#ラベル)」)。主催者の依頼で要件を追加する、変えるときは、会議で決め、議事録の「合意した内容」に書いて、すぐに修正する。その依頼が、範囲を変えるときに当たる場合は、版を上げる(下の「版を上げるのは」の行)。
+  - 意味の変わらない書き方の修正: 気づいた時点で修正する。改訂履歴には、書かない。ただし、文書全体の用語をそろえる修正は、確定した版のタグとの差分が文書全体に及ぶため、改訂履歴に1行書く。
+  - 中身を修正したときは、版は上げず、状態も「確定」のままにする。改訂履歴に、版(今の版のまま)、状態、内容(日付と、修正した ID)、議事録の名前の行を追加する。報告した修正は、議事録の名前を `議事録_2026_1110(報告。異議がなければ合意とする)` のように書き、合意した直しと見分けられるようにする。直しの PR は、決めた中身を議事録の「報告した事項」に書けば、会議の前でも、レビューが済めばマージしてよい(作成中の版の PR と同じ扱い)。
+  - 確定した時点の文は、確定のときに付けたタグ(例: `basic-design-v1.0`)で読める。そのあとの修正は、改訂履歴と、その PR で読む。
+- 版を上げるのは、範囲や章立てを変えるときだけにする。範囲を変えるときとは、要件定義書の「範囲とフェーズ」が、版を上げると決めているときである(フェーズの中身や順を変えるとき、今の範囲に入れていないものを追加するとき、次のフェーズの要件を詳しくするとき(「[リリースの単位](#リリースの単位)」))。手順は、「[マイルストーン](#マイルストーン)」と、「名前と番号の付け方(一覧)」の「文書の版」の行のとおり。
 - 範囲や章立てを変えて版を上げる作業中は、文書の版の番号を、そのマイルストーンの版の番号(例: マイルストーンが `要件定義書 v3.0(01-requirements.md)確定` なら v3.0)にし、状態を「作成中」にする。直前の確定版には、確定のときに付けたタグがあるため(手順の6)、変更を始める前に、新しいタグは付けない。1つの版のタグは、確定した時点の文を指す1つだけにする。
 - 議事録の名前を見れば、いつ、何に合意したかを、議事録で確認できるようにする。
 
@@ -565,7 +565,7 @@ PR を下書きから「Ready for review」にすると、AI がレビューの�
 
 `lint` のチェックは、Lint(`npm run lint`)と書式の確認(`npm run format:check`)を実行する。書式は Prettier で統一する。PR を作る前に、`npm run format` で書式を整える。
 
-`integration` と `e2e` のチェックは、結合テスト(`npm run test:integration`)と E2E テスト(`npm run test:e2e`)を実行する。CI のサンドボックス(`emu-farm-ec-ci`)の鍵は、Actions のシークレット `STRIPE_SECRET_KEY` に、連結アカウントの ID と公開可能キーは、Actions の変数 `STRIPE_TEST_CONNECTED_ACCOUNT_ID` と `STRIPE_PUBLISHABLE_KEY` に置いている。フォークからの PR には、シークレットが渡されないため、この2つのチェックは失敗する。フォークからの PR は、メンバーが中身を確かめ、このリポジトリのブランチに取り込んでから実行する(基本設計書の TST-009)。
+`integration` と `e2e` のチェックは、結合テスト(`npm run test:integration`)と E2E テスト(`npm run test:e2e`)を実行する。CI のサンドボックス(`emu-farm-ec-ci`)のシークレットキーは、Actions のシークレット `STRIPE_SECRET_KEY` に、連結アカウントの ID と公開可能キーは、Actions の変数 `STRIPE_TEST_CONNECTED_ACCOUNT_ID` と `STRIPE_PUBLISHABLE_KEY` に置いている。フォークからの PR には、シークレットが渡されないため、この2つのチェックは失敗する。フォークからの PR は、メンバーが中身を確認し、このリポジトリのブランチに取り込んでから実行する(基本設計書の TST-009)。
 
 `test` と `integration` のチェックは、テストを動かしながらカバレッジも測る。まとめる `coverage` のチェックは、マージに必須にしない(「開発環境の作り方」の「テストのカバレッジ」)。
 
@@ -582,5 +582,5 @@ PR を下書きから「Ready for review」にすると、AI がレビューの�
 - 修正版のない脆弱性などで例外にするときは、`dependency-review` ジョブの `allow-ghsas` に勧告の ID を書き、理由をコメントに書く。
 - `secret-scan` が検出したシークレットは、すでに公開されている。コミットを削除するだけにせず、発行元でシークレットを無効にして、作り直す。
 - `secret-scan` がシークレットでない値を検出したときは、ログの Fingerprint を `.gitleaksignore` に書き、理由をコメントに書く。
-- ブラウザに渡さない環境変数(シークレットと、`SUPABASE_PUBLISHABLE_KEY`)を追加するときは、`build` ジョブの `env` と `grep` に追加する。`env` には、ダミーの値を書く。Stripe の公開可能キー(`STRIPE_PUBLISHABLE_KEY`)は、ブラウザに渡す値のため、足さない。
+- ブラウザに渡さない環境変数(シークレットと、`SUPABASE_PUBLISHABLE_KEY`)を追加するときは、`build` ジョブの `env` と `grep` に追加する。`env` には、ダミーの値を書く。Stripe の公開可能キー(`STRIPE_PUBLISHABLE_KEY`)は、ブラウザに渡す値のため、追加しない。
 - リポジトリの設定で、secret scanning、プッシュ保護、Dependabot alerts を有効にしている。プッシュ保護は、シークレットを含むプッシュを拒否する。Dependabot alerts は、マージ済みの依存ライブラリに、あとから見つかった脆弱性を通知する。

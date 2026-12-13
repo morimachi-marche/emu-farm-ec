@@ -47,23 +47,23 @@ jobs:
           cache: npm
       - run: npm ci
       # ローカル環境と同じ supabase/config.toml とマイグレーションで起動する(TST-004)。
-      # テストで使わないサービスは起動しない。メールサーバー(mailpit)は、Supabase Auth がメールを送らないことを確かめるために起動する(AUTH-021)。
+      # テストで使わないサービスは起動しない。メールサーバー(mailpit)は、Supabase Auth がメールを送らないことを検証するために起動する(AUTH-021)。
       # 起動に失敗したときは、片づけてやり直す(scripts/ci-supabase-start.sh)。
       - run: bash scripts/ci-supabase-start.sh studio,postgres-meta,imgproxy,realtime,edge-runtime,logflare,vector,supavisor
-      # マイグレーションから作り直した型が、コミットした型と同じことを確かめる(Supabase の公式ページ「Generate types using GitHub Actions」)。
+      # マイグレーションから作り直した型が、コミットした型と同じことを検証する(Supabase の公式ページ「Generate types using GitHub Actions」)。
       - name: データベースの型が最新であることを確認する
         run: |
           npm run db:types
           if [ -n "$(git status --porcelain -- src/lib/supabase/database.types.ts)" ]; then
             git diff -- src/lib/supabase/database.types.ts
-            echo "::error::データベースの型が、マイグレーションと合っていません。手元で npx supabase db reset でマイグレーションを当て直してから npm run db:types を実行し、src/lib/supabase/database.types.ts をコミットしてください。"
+            echo "::error::データベースの型が、マイグレーションと合っていません。ローカルで npx supabase db reset でマイグレーションを適用し直してから npm run db:types を実行し、src/lib/supabase/database.types.ts をコミットしてください。"
             exit 1
           fi
-      # CI で起動した Supabase の URL と鍵を読む。どの環境でも同じ、ローカル用の値である。
-      - name: Supabase の URL と鍵を読む
+      # CI で起動した Supabase の URL と API キーを読む。どの環境でも同じ、ローカル用の値である。
+      - name: Supabase の URL と API キーを読む
         id: supabase
         run: bash scripts/ci-supabase-env.sh
-      # 単体テストも、データベースは置き換えず、起動した Supabase に接続する(TST-004、TST-013)。
+      # 単体テストも、データベースはモックせず、起動した Supabase に接続する(TST-004、TST-013)。
       # npm test と同じテストを、カバレッジを測りながら動かす(CONTRIBUTING.md の「テストのカバレッジ」)。
       - run: bash scripts/test-coverage.sh unit
         env:
@@ -86,12 +86,12 @@ jobs:
     steps:
       # フォークからの PR には、シークレットが渡されない(TST-009)。
       # スキップしたジョブは必須のチェックで成功と同じ扱いになるため、スキップせずに失敗させる。
-      - name: CI の Stripe の鍵があることを確認する
+      - name: CI の Stripe のシークレットキーがあることを確認する
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
         run: |
           if [ -z "$STRIPE_SECRET_KEY" ]; then
-            echo "::error::STRIPE_SECRET_KEY がありません。フォークからの PR には CI の鍵を渡しません(TST-009)。メンバーが中身を確かめ、このリポジトリのブランチに取り込んでから実行してください。"
+            echo "::error::STRIPE_SECRET_KEY がありません。フォークからの PR には CI のシークレットを渡しません(TST-009)。メンバーが中身を確認し、このリポジトリのブランチに取り込んでから実行してください。"
             exit 1
           fi
       - uses: actions/checkout@v6
@@ -102,11 +102,11 @@ jobs:
       - run: npm ci
       # test ジョブと同じ方法で起動する(TST-013)。
       - run: bash scripts/ci-supabase-start.sh studio,postgres-meta,imgproxy,mailpit,realtime,edge-runtime,logflare,vector,supavisor
-      # CI で起動した Supabase の URL と鍵を読む。どの環境でも同じ、ローカル用の値である。
-      - name: Supabase の URL と鍵を読む
+      # CI で起動した Supabase の URL と API キーを読む。どの環境でも同じ、ローカル用の値である。
+      - name: Supabase の URL と API キーを読む
         id: supabase
         run: bash scripts/ci-supabase-env.sh
-      # 鍵は、テストを実行するステップにだけ渡す。
+      # シークレットは、テストを実行するステップにだけ渡す。
       # npm run test:integration と同じテストを、カバレッジを測りながら動かす(CONTRIBUTING.md の「テストのカバレッジ」)。
       - run: bash scripts/test-coverage.sh integration
         env:
@@ -114,7 +114,7 @@ jobs:
           SUPABASE_URL: ${{ steps.supabase.outputs.api_url }}
           SUPABASE_PUBLISHABLE_KEY: ${{ steps.supabase.outputs.publishable_key }}
           SUPABASE_SECRET_KEY: ${{ steps.supabase.outputs.secret_key }}
-          # Supabase の認証のログインの状態の数を、データベースに直接接続して確かめるため(tests/support/supabase.ts)。
+          # Supabase Auth のセッションの数を、データベースに直接接続して検証するため(tests/support/supabase.ts)。
           TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_TEST_CONNECTED_ACCOUNT_ID: ${{ vars.STRIPE_TEST_CONNECTED_ACCOUNT_ID }}
@@ -153,14 +153,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      # integration ジョブと同じ理由で、鍵がないときは失敗させる(TST-009)。
-      - name: CI の Stripe と Resend の鍵があることを確認する
+      # integration ジョブと同じ理由で、シークレットがないときは失敗させる(TST-009)。
+      - name: CI の Stripe と Resend のシークレットがあることを確認する
         env:
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
         run: |
           if [ -z "$STRIPE_SECRET_KEY" ] || [ -z "$RESEND_API_KEY" ]; then
-            echo "::error::STRIPE_SECRET_KEY か RESEND_API_KEY がありません。フォークからの PR には CI の鍵を渡しません(TST-009)。メンバーが中身を確かめ、このリポジトリのブランチに取り込んでから実行してください。"
+            echo "::error::STRIPE_SECRET_KEY か RESEND_API_KEY がありません。フォークからの PR には CI のシークレットを渡しません(TST-009)。メンバーが中身を確認し、このリポジトリのブランチに取り込んでから実行してください。"
             exit 1
           fi
       - uses: actions/checkout@v6
@@ -172,25 +172,25 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # test ジョブと同じ方法で起動する(TST-013)。
       - run: bash scripts/ci-supabase-start.sh studio,postgres-meta,imgproxy,mailpit,realtime,edge-runtime,logflare,vector,supavisor
-      # CI で起動した Supabase の URL と鍵を読む。どの環境でも同じ、ローカル用の値である。
-      - name: Supabase の URL と鍵を読む
+      # CI で起動した Supabase の URL と API キーを読む。どの環境でも同じ、ローカル用の値である。
+      - name: Supabase の URL と API キーを読む
         id: supabase
         run: bash scripts/ci-supabase-env.sh
-      # リンクの値を作る秘密の値は、実行ごとに作る。CI のデータベースは、ジョブが終わると消えるためである。
-      - name: リンクの値を作る秘密の値を作る
+      # リンクのトークンを作るシークレットは、実行ごとに作る。CI のデータベースは、ジョブが終わると削除されるためである。
+      - name: リンクのトークンを作るシークレットを作る
         id: link-token
         run: |
           secret="$(openssl rand -base64 32)"
           echo "::add-mask::$secret"
           echo "secret=$secret" >> "$GITHUB_OUTPUT"
-      # 本番と同じビルドで動かす(理由は、ADR-0014 の 2026-11-29 の「更新」)。ビルドには鍵を渡さない。
+      # 本番と同じビルドで動かす(理由は、ADR-0014 の 2026-11-29 の「更新」)。ビルドにはシークレットを渡さない。
       - run: npm run build
-      # Playwright が next start でアプリを起動する(playwright.config.ts)。鍵は、このステップにだけ渡す。
-      # メールは、Resend に検証の鍵でつなぎ、Resend のテスト用の宛先にだけ送る(TST-015、OPS-011)。
+      # Playwright が next start でサイトを起動する(playwright.config.ts)。シークレットは、このステップにだけ渡す。
+      # メールは、Resend に検証の API キーで接続し、Resend のテスト用の宛先にだけ送る(TST-015、OPS-011)。
       - run: npm run test:e2e
         env:
           APP_ENV: development
-          # テストが、生産者などの記録を、データベースに直接作るために使う(TST-023。tests/support/producer-fixtures.ts)。
+          # テストが、生産者などのデータを、データベースに直接作成するために使う(TST-023。tests/support/producer-fixtures.ts)。
           TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
           SUPABASE_URL: ${{ steps.supabase.outputs.api_url }}
           SUPABASE_PUBLISHABLE_KEY: ${{ steps.supabase.outputs.publishable_key }}
@@ -202,7 +202,7 @@ jobs:
           MAIL_ALLOWED_RECIPIENTS: delivered+e2e-signup@resend.dev
           STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
           STRIPE_TEST_CONNECTED_ACCOUNT_ID: ${{ vars.STRIPE_TEST_CONNECTED_ACCOUNT_ID }}
-          # 生産者の画面の Stripe の部品を読み込もうとさせ、読み込めないときの表示を確かめる(IF-102、TST-039)。
+          # 生産者の画面の Stripe のコンポーネントを読み込もうとさせ、読み込めないときの表示を検証する(IF-102、TST-039)。
           # 公開可能キーはブラウザに渡す値のため、Secrets ではなく Variables に置く。STRIPE_SECRET_KEY と同じ CI のサンドボックスの値である。
           STRIPE_PUBLISHABLE_KEY: ${{ vars.STRIPE_PUBLISHABLE_KEY }}
 

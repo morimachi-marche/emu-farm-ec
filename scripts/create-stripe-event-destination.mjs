@@ -1,16 +1,16 @@
-// Stripe の知らせ(Webhook)の送信先を作る(基本設計書の IF-042、OPS-009)。
+// Stripe の Webhook の送信先を作る(基本設計書の IF-042、OPS-009)。
 // 送信先は環境ごとに1つで、形は thin、範囲はプラットフォームのアカウント(@self)と連結アカウント(@accounts)の両方である
 // (ADR-0012 の「決定」の13)。Stripe のダッシュボードでは、範囲を1つしか選べないため、API で作る
 // (ADR-0012 の「確認できた事実(2026-12-05 の追加、Issue #276)」)。
 //
-// 使い方(リポジトリの直下で)。鍵と URL は、ファイルに保存せず、コマンドの行にも書かない(シェルの履歴に残るため)。
+// 使い方(リポジトリの直下で)。シークレットキーと URL は、ファイルに保存せず、コマンドの行にも書かない(シェルの履歴に残るため)。
 //   read -rs STRIPE_SECRET_KEY && export STRIPE_SECRET_KEY
 //   read -rs STRIPE_WEBHOOK_URL && export STRIPE_WEBHOOK_URL
 //   node scripts/create-stripe-event-destination.mjs create
 //   node scripts/create-stripe-event-destination.mjs list
 //   unset STRIPE_SECRET_KEY STRIPE_WEBHOOK_URL
 //
-// create: 送信先を作り、署名の鍵(whsec_ で始まる値)を1度だけ表示する。Stripe は、あとから鍵を返さない。
+// create: 送信先を作り、署名シークレット(whsec_ で始まる値)を1度だけ表示する。Stripe は、あとから署名シークレットを返さない。
 //         Webhook の送信先が1つでもあるときは、作らない(送信先は環境ごとに1つ)。
 // list: サンドボックス(または本番)にある送信先を表示する。URL は、クエリ(保護を通るシークレット)を除いて表示する。
 
@@ -121,7 +121,7 @@ try {
 
     const destination = await stripe.v2.core.eventDestinations.create({
       name: "emu-farm-ec",
-      description: "Stripe の知らせの入口(基本設計書の IF-042)",
+      description: "Stripe の Webhook エンドポイント(基本設計書の IF-042)",
       type: "webhook_endpoint",
       event_payload: "thin",
       events_from: ["@self", "@accounts"],
@@ -132,7 +132,7 @@ try {
     console.log("送信先を作りました。");
     print(destination);
     console.log(
-      "署名の鍵(Vercel の環境変数 STRIPE_WEBHOOK_SECRET に置く。ほかには貼らない。あとから表示できない):",
+      "署名シークレット(Vercel の環境変数 STRIPE_WEBHOOK_SECRET に置く。ほかには貼らない。あとから表示できない):",
     );
     console.log(destination.webhook_endpoint?.signing_secret);
   }
