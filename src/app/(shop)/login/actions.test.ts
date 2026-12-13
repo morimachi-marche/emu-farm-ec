@@ -238,6 +238,23 @@ describe("submitLogin", () => {
     expect(mocks.sendNotification).toHaveBeenCalledWith("notification-1");
   });
 
+  it("手段を登録するためのリンクを記録しなかったときは、知らせを送らない(FR-248)", async () => {
+    mocks.logIn.mockResolvedValue({
+      status: "logged_in",
+      tokens,
+      resetMarkerUsed: false,
+      secondFactor: "enroll",
+      enrollmentLink: { status: "failed" },
+    });
+
+    await submitLogin(
+      initialLoginFormState,
+      form({ email: "user@example.com", password: "password" }),
+    );
+
+    expect(mocks.sendNotification).not.toHaveBeenCalled();
+  });
+
   it("2段階認証が要る会員は、2段階認証の確認へ移り、戻るページを渡す(AUTH-013、AUTH-023)", async () => {
     mocks.logIn.mockResolvedValue({
       status: "logged_in",
