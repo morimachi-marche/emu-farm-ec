@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   AFTER_LOGIN_PATH,
+  authUserIdOf,
   LOGIN_COOKIE_MAX_AGE_SECONDS,
   loginCookieOptions,
   needsRefresh,
@@ -52,11 +53,34 @@ describe("sessionIdOf", () => {
     expect(sessionIdOf(fakeJwt({ session_id: "abc" }))).toBe("abc");
   });
 
+  it("中身の base64url に「-」と「_」があっても、session_id を返す", () => {
+    // 中身は eyJzZXNzaW9uX2lkIjoic8O_fn5-In0 になり、「-」と「_」を含む。
+    const token = fakeJwt({ session_id: "sÿ~~~" });
+    expect(token.split(".")[1]).toMatch(/-.*_|_.*-/);
+
+    expect(sessionIdOf(token)).toBe("sÿ~~~");
+  });
+
   it("session_id がないとき、読めないときは、null を返す", () => {
     expect(sessionIdOf(fakeJwt({ sub: "user" }))).toBeNull();
     expect(sessionIdOf(fakeJwt({ session_id: "" }))).toBeNull();
     expect(sessionIdOf("not-a-jwt")).toBeNull();
     expect(sessionIdOf("a.@@@.c")).toBeNull();
+  });
+});
+
+describe("authUserIdOf", () => {
+  it("アクセストークンの sub を返す", () => {
+    expect(authUserIdOf(fakeJwt({ sub: "user-1", session_id: "abc" }))).toBe(
+      "user-1",
+    );
+  });
+
+  it("sub がないとき、空のとき、文字でないとき、読めないときは、null を返す", () => {
+    expect(authUserIdOf(fakeJwt({ session_id: "abc" }))).toBeNull();
+    expect(authUserIdOf(fakeJwt({ sub: "" }))).toBeNull();
+    expect(authUserIdOf(fakeJwt({ sub: 1 }))).toBeNull();
+    expect(authUserIdOf("not-a-jwt")).toBeNull();
   });
 });
 

@@ -200,6 +200,61 @@ describe("submitLogin", () => {
     expect(mocks.cookies.has("password_reset_marker")).toBe(false);
   });
 
+  it("再設定のあとの印を使えなくしなかったときは、印の Cookie を残す(AUTH-027)", async () => {
+    mocks.cookies.set("password_reset_marker", {
+      value: "marker",
+      options: {},
+    });
+    mocks.logIn.mockResolvedValue({
+      status: "logged_in",
+      tokens,
+      resetMarkerUsed: false,
+      secondFactor: "verify",
+    });
+
+    await submitLogin(
+      initialLoginFormState,
+      form({ email: "user@example.com", password: "password" }),
+    );
+
+    // 2段階目を終えるまでは、ログインを終えていないため、印でパスワードからやり直せるように残す。
+    expect(mocks.cookies.get("password_reset_marker")?.value).toBe("marker");
+  });
+
+  it("確認済みの手段がない会員には、手段を登録するためのリンクの知らせを送る(FR-248、IF-088)", async () => {
+    mocks.logIn.mockResolvedValue({
+      status: "logged_in",
+      tokens,
+      resetMarkerUsed: false,
+      secondFactor: "enroll",
+      enrollmentLink: { status: "sent", notificationId: "notification-1" },
+    });
+
+    await submitLogin(
+      initialLoginFormState,
+      form({ email: "user@example.com", password: "password" }),
+    );
+
+    expect(mocks.sendNotification).toHaveBeenCalledWith("notification-1");
+  });
+
+  it("手段を登録するためのリンクを記録しなかったときは、知らせを送らない(FR-248)", async () => {
+    mocks.logIn.mockResolvedValue({
+      status: "logged_in",
+      tokens,
+      resetMarkerUsed: false,
+      secondFactor: "enroll",
+      enrollmentLink: { status: "failed" },
+    });
+
+    await submitLogin(
+      initialLoginFormState,
+      form({ email: "user@example.com", password: "password" }),
+    );
+
+    expect(mocks.sendNotification).not.toHaveBeenCalled();
+  });
+
   it("2段階認証が要る会員は、2段階認証の確認へ移り、戻るページを渡す(AUTH-013、AUTH-023)", async () => {
     mocks.logIn.mockResolvedValue({
       status: "logged_in",
