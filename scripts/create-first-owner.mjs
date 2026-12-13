@@ -4,16 +4,16 @@
 //
 // 使い方(リポジトリの直下で):
 //   node --env-file=<環境の値のファイル> scripts/create-first-owner.mjs <オーナーのメールアドレス>
-//   例(手元の Supabase): node --env-file=.env.local scripts/create-first-owner.mjs owner@example.com
+//   例(ローカルの Supabase): node --env-file=.env.local scripts/create-first-owner.mjs owner@example.com
 //
 // - 環境の値のファイルには、作る先の Supabase の SUPABASE_URL と SUPABASE_SECRET_KEY を置く。
-//   検証環境と本番環境の値は、それぞれの Supabase のダッシュボードから写す。値のファイルは、コミットしない。
+//   検証環境と本番環境の値は、それぞれの Supabase のダッシュボードからコピーする。値のファイルは、コミットしない。
 // - 実行すると、作る先の URL を表示し、パスワードを尋ねる。パスワードは、画面に表示せず、ログにも残さない。
-//   8文字以上、72バイト以下にする(会員のパスワードと同じ決まり。src/modules/account/registration.ts の checkPassword)。
+//   8文字以上、72バイト以下にする(会員のパスワードと同じルール。src/modules/account/registration.ts の checkPassword)。
 // - メールアドレスは、会員のアカウントとは別のものにする(基本設計書の AUTH-011)。
 //   会員、確認を待っている申し込み、管理者のメールアドレスでは、作らない。
 // - 作ったオーナーは、管理者のログイン(/admin/login)から、メールアドレスとパスワードでログインする。
-//   2段階認証の手段は、最初のログインのときに登録する(FR-236、FR-247)。
+//   2段階認証の認証要素は、最初のログインのときに登録する(FR-236、FR-247)。
 
 import { stdin, stdout } from "node:process";
 import { createInterface } from "node:readline";
@@ -26,10 +26,10 @@ const PASSWORD_MAX_BYTES = 72;
 
 // 最初のオーナーを作る。結果の status は、次のどれか。
 //   created: 作った。adminId は、作った管理者の id。
-//   email_invalid、password_too_short、password_too_long: 入力が決まりに合わない。
+//   email_invalid、password_too_short、password_too_long: 入力がルールに合わない。
 //   email_in_use: メールアドレスが、会員、確認を待っている申し込み、管理者のどれかに使われている。
 //   owner_exists: オーナーがいる。
-// オーナーがいるときと、管理者の記録に失敗したときは、作った Supabase の認証のアカウントを消す。
+// オーナーがいるときと、管理者のデータの作成に失敗したときは、作った Supabase Auth のユーザーを削除する。
 export async function createFirstOwner({ db, email, password }) {
   const normalized = email.trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
@@ -89,7 +89,7 @@ async function deleteAccount(db, authUserId) {
   const { error } = await db.auth.admin.deleteUser(authUserId);
   if (error) {
     console.error(
-      `作った Supabase の認証のアカウント ${authUserId} を消せませんでした。ダッシュボードの Authentication → Users から消してください。`,
+      `作った Supabase Auth のユーザー ${authUserId} を削除できませんでした。ダッシュボードの Authentication → Users から削除してください。`,
       error,
     );
   }

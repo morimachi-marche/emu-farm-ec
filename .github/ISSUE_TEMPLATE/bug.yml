@@ -1,5 +1,5 @@
 name: 不具合
-description: 動きがおかしい、表示が崩れているなど、不具合を報告する
+description: 動作がおかしい、表示が崩れているなど、不具合を報告する
 title: "[不具合] 起きていること"
 labels: ["fix"]
 body:
@@ -22,7 +22,7 @@ body:
   - type: textarea
     id: expected
     attributes:
-      label: 本来の動き
+      label: 本来の動作
     validations:
       required: true
   - type: input

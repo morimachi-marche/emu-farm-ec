@@ -22,7 +22,7 @@ const eslintConfig = defineConfig([
     "playwright-report/**",
     // テストのカバレッジの結果(html に JavaScript のファイルが含まれる)
     "coverage/**",
-    // ミューテーションテストの結果と、作業用のフォルダー(失敗したときに残る。壊したコードの写しが入る)
+    // ミューテーションテストの結果と、作業用のフォルダー(失敗したときに残る。壊したコードのコピーが入る)
     "reports/**",
     ".stryker-tmp/**",
   ]),

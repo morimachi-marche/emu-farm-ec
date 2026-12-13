@@ -36,8 +36,8 @@ jobs:
         env:
           TARGET: ${{ inputs.target }}
         run: |
-          # src の下にモジュールを足したときは、この一覧と、上の workflow_dispatch の options の両方に足す。
-          # この一覧に足し忘れると、下の確かめで止まる。options にだけ足すと、選んだときに下の確かめで止まる。
+          # src の下にモジュールを追加したときは、この一覧と、上の workflow_dispatch の options の両方に追加する。
+          # この一覧に追加し忘れると、下のチェックで止まる。options にだけ追加すると、選んだときに下のチェックで止まる。
           all='[
             {"name":"app","mutate":"src/app/**/*.ts"},
             {"name":"lib","mutate":"src/lib/**/*.ts,src/*.ts"},
@@ -48,7 +48,7 @@ jobs:
             {"name":"product","mutate":"src/modules/product/**/*.ts"},
             {"name":"stripe","mutate":"src/modules/stripe/**/*.ts"}
           ]'
-          # どのジョブの対象にもならない .ts のファイルがあれば止める。足し忘れたモジュールが、知らせなしに調べられないことを防ぐ。
+          # どのジョブの対象にもならない .ts のファイルがあれば止める。追加し忘れたモジュールが、警告なしに調べられないことを防ぐ。
           shopt -s globstar nullglob
           missing=0
           for file in src/**/*.ts; do
@@ -63,7 +63,7 @@ jobs:
               src/*/*) ;;
               src/*) continue ;;
             esac
-            echo "::error file=$file::$file が、ミューテーションテストのどのジョブの対象にもなっていません。上の一覧に足してください。"
+            echo "::error file=$file::$file が、ミューテーションテストのどのジョブの対象にもなっていません。上の一覧に追加してください。"
             missing=1
           done
           if [ "$missing" -ne 0 ]; then
@@ -75,7 +75,7 @@ jobs:
             matrix="$(jq -c --arg name "$TARGET" '[.[] | select(.name == $name)]' <<< "$all")"
           fi
           if [ "$matrix" = "[]" ]; then
-            echo "::error::$TARGET が、この一覧にありません。上の options と、この一覧の両方に足してください。"
+            echo "::error::$TARGET が、この一覧にありません。上の options と、この一覧の両方に追加してください。"
             exit 1
           fi
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
@@ -101,7 +101,7 @@ jobs:
       - run: npm ci
       # ci.yml の test ジョブと同じ方法で起動する(TST-004、TST-013)。
       - run: bash scripts/ci-supabase-start.sh studio,postgres-meta,imgproxy,realtime,edge-runtime,logflare,vector,supavisor
-      - name: Supabase の URL と鍵を読む
+      - name: Supabase の URL と API キーを読む
         id: supabase
         run: bash scripts/ci-supabase-env.sh
       - run: npm run test:mutation

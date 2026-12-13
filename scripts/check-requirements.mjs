@@ -1,5 +1,5 @@
-// 要件定義書(docs/01-requirements.md)を機械で確かめる。
-// 確かめること:
+// 要件定義書(docs/01-requirements.md)を機械的に検証する。
+// 検証すること:
 //   1. 表の各行の列の数が、その表の見出しの行の列の数と同じであること。
 //      要件の表(見出しが「ID」で始まり、FR- の行を持つ表)は、7列であること。
 //   2. FR- の ID が重ならず、FR-001 から書いた順に1つずつ並んでいること。
@@ -72,7 +72,7 @@ defined.FR.forEach(({ id, line }, index) => {
   const expected = `FR-${String(index + 1).padStart(3, "0")}`;
   if (id !== expected) {
     errors.push(
-      `${line}行目: ${id} の位置には ${expected} が来るはずです。ID は書いた順に付け、表の最後に足します。`,
+      `${line}行目: ${id} の位置には ${expected} が来るはずです。ID は書いた順に付け、表の最後に追加します。`,
     );
   }
 });
