@@ -2,8 +2,10 @@ import { AuthApiError } from "@supabase/supabase-js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+  AUTH_USER_ID,
   calledRpc,
   createFake,
+  EMAIL,
   type Fake,
   FAILURE_LIMIT,
   MALFORMED_CODE,
@@ -11,9 +13,12 @@ import {
   PASSWORD,
   rateLimitedError,
   RIGHT_CODE,
+  SESSION_ID,
   TOKENS,
   WRONG_CODE,
 } from "../../../tests/support/fake-second-factor";
+
+import { loginThrottleKey, toByteaHex } from "./login-throttle";
 
 import {
   finishAddition,
@@ -22,6 +27,7 @@ import {
   removeFactor,
   startAddition,
 } from "./second-factor-methods";
+import { secondFactorNames } from "./second-factor-name";
 
 // 2段階認証の手段の追加と削除(SCR-028)の、断る分岐を確かめる(FR-226、FR-244、FR-251。基本設計書の AUTH-024、AUTH-028、TST-037)。
 // Supabase の認証とデータベースは、テストの道具(tests/support/fake-second-factor.ts)で置き換える。
@@ -500,4 +506,181 @@ describe("追加と削除の確かめ直しの、残りの断る分岐(FR-251、
       expect(fake.secondFactorFailures).toBe(0);
     },
   );
+});
+
+// うまくいったときの戻り値と、データベースと Supabase の認証に渡す値を確かめる(TST-037)。
+describe("手段の画面と、追加と削除の、うまくいったとき", () => {
+  const emailKey = toByteaHex(
+    loginThrottleKey("test-link-token-secret", EMAIL.toLowerCase()),
+  );
+  const argsOf = (fake: Fake, name: string) =>
+    fake.calls.filter((call) => call.name === name).map((call) => call.args);
+
+  it("手段の画面は、その人の確認済みの手段だけを並べ、確かめ直しから10分の間かを返す(FR-226、SCR-028)", async () => {
+    const { fake, deps } = createFake({
+      factors: [
+        { id: "factor-1", status: "verified", created_at: "2026-12-01" },
+        { id: "new-factor", status: "unverified", created_at: "2026-12-08" },
+      ],
+    });
+
+    expect(await getSecondFactorMethods(deps, TOKENS.accessToken)).toEqual({
+      accountKind: "admin",
+      factors: [
+        {
+          id: "factor-1",
+          name: "認証アプリ",
+          authenticatorName: null,
+          createdAt: "2026-12-01",
+        },
+      ],
+      additionAllowed: true,
+    });
+    expect(argsOf(fake, "account_reauthentication_valid")).toEqual([
+      { p_session_id: SESSION_ID, p_auth_user_id: AUTH_USER_ID },
+    ]);
+  });
+
+  it("追加の確かめ直しが通ったら、この画面に記録し、新しいトークンを返す(FR-251)", async () => {
+    const { fake, deps } = createFake({
+      rpc: {
+        account_record_reauthentication: () => ({ data: true, error: null }),
+      },
+    });
+
+    expect(
+      await reauthenticateForAddition(deps, TOKENS, PASSWORD, RIGHT_CODE),
+    ).toEqual({ status: "reauthenticated", tokens: NEW_TOKENS });
+    expect(argsOf(fake, "account_record_reauthentication")).toEqual([
+      {
+        p_session_id: SESSION_ID,
+        p_auth_user_id: AUTH_USER_ID,
+        p_email_key: emailKey,
+      },
+    ]);
+  });
+
+  it("追加を始めると、前に終えなかった手段を消し、今の手段と重ならない名前で、認証アプリの手段を作る(FR-226、SCR-004)", async () => {
+    const now = new Date("2026-12-08T00:00:00Z");
+    // 今の手段に、ほかに手段がないときに付ける名前を持たせ、重ならない名前に変わることを確かめる。
+    const takenName = secondFactorNames(now, new Set()).friendlyName;
+    const expectedNames = secondFactorNames(now, new Set([takenName]));
+    expect(expectedNames.friendlyName).not.toBe(takenName);
+    const { fake, deps } = createFake({
+      factors: [
+        {
+          id: "factor-1",
+          status: "verified",
+          created_at: "2026-12-01",
+          friendly_name: takenName,
+        },
+        { id: "old-factor", status: "unverified", created_at: "2026-12-07" },
+      ],
+    });
+
+    expect(await startAddition(deps, TOKENS)).toEqual({
+      status: "started",
+      factorId: "new-factor",
+      qrCode: "data:image/svg+xml;utf-8,",
+      secret: "SECRET",
+    });
+    expect(fake.factors.map((f) => f.id)).toEqual(["factor-1", "new-factor"]);
+    expect(fake.enrollArgs).toEqual([{ factorType: "totp", ...expectedNames }]);
+  });
+
+  it("追加を終えると、データベースに記録し、新しいトークンと登録の知らせの id を返す(FR-226、FR-228)", async () => {
+    const { fake, deps } = createFake({
+      ...adding,
+      rpc: {
+        account_finish_second_factor_addition: () => ({
+          data: { status: "completed", notification_ids: ["n-1"] },
+          error: null,
+        }),
+      },
+    });
+
+    expect(
+      await finishAddition(deps, TOKENS, "new-factor", RIGHT_CODE),
+    ).toEqual({
+      status: "added",
+      tokens: NEW_TOKENS,
+      notificationIds: ["n-1"],
+    });
+    expect(argsOf(fake, "account_finish_second_factor_addition")).toEqual([
+      { p_session_id: SESSION_ID, p_auth_user_id: AUTH_USER_ID },
+    ]);
+  });
+
+  it("削除は、残す手段にだけコードを送り、消す手段を渡して消し、知らせがないときは空の並びを返す(FR-244、FR-250、FR-251)", async () => {
+    const { fake, deps } = createFake({
+      ...twoFactors,
+      rpc: {
+        account_remove_second_factor: () => ({
+          data: { status: "removed", notification_ids: null },
+          error: null,
+        }),
+      },
+    });
+
+    expect(
+      await removeFactor(deps, TOKENS, "factor-2", PASSWORD, RIGHT_CODE),
+    ).toEqual({ status: "removed", tokens: NEW_TOKENS, notificationIds: [] });
+    // 消す手段(factor-2)のコードでは、確かめ直しを通さない。
+    expect(fake.challengedFactorIds).toEqual(["factor-1"]);
+    expect(argsOf(fake, "account_remove_second_factor")).toEqual([
+      {
+        p_session_id: SESSION_ID,
+        p_auth_user_id: AUTH_USER_ID,
+        p_factor_id: "factor-2",
+        p_email_key: emailKey,
+      },
+    ]);
+  });
+
+  it("未確認の手段は数えないため、確認済みの手段が1つだけの人は、その手段を消せない(FR-244)", async () => {
+    const { fake, deps } = createFake(adding);
+
+    expect(
+      await removeFactor(deps, TOKENS, "factor-1", PASSWORD, RIGHT_CODE),
+    ).toEqual({ status: "last_factor" });
+    expect(
+      await removeFactor(deps, TOKENS, "new-factor", PASSWORD, RIGHT_CODE),
+    ).toEqual({ status: "not_found" });
+    expect(calledRpc(fake, "account_remove_second_factor")).toBe(false);
+  });
+});
+
+describe("確かめ直しでの、Supabase の認証の誤り", () => {
+  it("確認の期限が切れたときは、コードの間違いとして数え、failed を返す", async () => {
+    const { fake, deps } = createFake({
+      authErrors: {
+        challengeAndVerify: new AuthApiError(
+          "Challenge expired",
+          422,
+          "mfa_challenge_expired",
+        ),
+      },
+    });
+
+    expect(
+      await reauthenticateForAddition(deps, TOKENS, PASSWORD, RIGHT_CODE),
+    ).toEqual({ status: "failed" });
+    expect(fake.secondFactorFailures).toBe(1);
+  });
+
+  it("コードの間違いでない誤りは、例外を投げ、間違いとして数えない", async () => {
+    const error = new AuthApiError(
+      "Internal server error",
+      500,
+      "unexpected_failure",
+    );
+    const { fake, deps } = createFake({
+      authErrors: { challengeAndVerify: error },
+    });
+
+    await expect(
+      reauthenticateForAddition(deps, TOKENS, PASSWORD, RIGHT_CODE),
+    ).rejects.toBe(error);
+    expect(fake.secondFactorFailures).toBe(0);
+  });
 });

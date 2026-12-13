@@ -5,17 +5,23 @@ import {
   AUTH_USER_ID,
   calledRpc,
   createFake,
+  EMAIL,
+  type Fake,
   FAILURE_LIMIT,
   fakeAccessToken,
   LINK_TOKEN,
   MALFORMED_CODE,
+  NEW_TOKENS,
   OTHER_AUTH_USER_ID,
   rateLimitedError,
   RIGHT_CODE,
+  SESSION_ID,
   TOKENS,
   WRONG_CODE,
 } from "../../../tests/support/fake-second-factor";
 
+import { hashLinkToken } from "./link-token";
+import { loginThrottleKey, toByteaHex } from "./login-throttle";
 import {
   checkEnrollmentLink,
   finishEnrollment,
@@ -23,6 +29,7 @@ import {
   startEnrollment,
   verifySecondFactor,
 } from "./second-factor";
+import { secondFactorNames } from "./second-factor-name";
 
 // 2段階目の確認(SCR-025)と、最初の手段の登録(SCR-028)の、断る分岐を確かめる(FR-147、FR-247。基本設計書の AUTH-028、TST-037)。
 // Supabase の認証とデータベースは、テストの道具(tests/support/fake-second-factor.ts)で置き換える。
@@ -440,5 +447,185 @@ describe("2段階目の確認と、最初の手段の登録の、そのほかの
     });
 
     expect(await getPendingSecondFactor(deps, TOKENS.accessToken)).toBeNull();
+  });
+});
+
+// うまくいったときの戻り値と、データベースと Supabase の認証に渡す値を確かめる(TST-037)。
+// 置き換えでは、時刻とトークンが決まっているため、渡す値を一字一句確かめられる。
+describe("2段階目の確認と、最初の手段の登録の、うまくいったとき", () => {
+  const emailKey = toByteaHex(
+    loginThrottleKey("test-link-token-secret", EMAIL.toLowerCase()),
+  );
+  const completed = (notificationIds: string[] | null) => ({
+    account_complete_second_factor: () => ({
+      data: { status: "completed", notification_ids: notificationIds },
+      error: null,
+    }),
+  });
+  const argsOf = (fake: Fake, name: string) =>
+    fake.calls.filter((call) => call.name === name).map((call) => call.args);
+
+  it("2段階目の確認でコードが合ったら、2段階目を終え、新しいトークンと知らせの id を返す(FR-147、AUTH-029)", async () => {
+    const { fake, deps } = createFake({ ...pending, rpc: completed(["n-1"]) });
+
+    expect(await verifySecondFactor(deps, TOKENS, RIGHT_CODE)).toEqual({
+      status: "verified",
+      tokens: NEW_TOKENS,
+      accountKind: "admin",
+      notificationIds: ["n-1"],
+      resetMarkerUsed: true,
+    });
+    expect(argsOf(fake, "account_second_factor_allowed")).toEqual([
+      { p_email_key: emailKey },
+    ]);
+    // 2段階目の確認では、リンクを使わない。
+    expect(argsOf(fake, "account_complete_second_factor")).toEqual([
+      {
+        p_session_id: SESSION_ID,
+        p_auth_user_id: AUTH_USER_ID,
+        p_email_key: emailKey,
+        p_link_token_hash: undefined,
+      },
+    ]);
+  });
+
+  it("最初の手段の登録でコードが合ったら、リンクを使ったことにして2段階目を終える。知らせがないときは、空の並びを返す(FR-247)", async () => {
+    const { fake, deps } = createFake({ ...enrolling, rpc: completed(null) });
+
+    expect(
+      await finishEnrollment(
+        deps,
+        TOKENS,
+        LINK_TOKEN,
+        "new-factor",
+        RIGHT_CODE,
+      ),
+    ).toEqual({
+      status: "verified",
+      tokens: NEW_TOKENS,
+      accountKind: "admin",
+      notificationIds: [],
+      resetMarkerUsed: true,
+    });
+    expect(argsOf(fake, "account_complete_second_factor")).toEqual([
+      {
+        p_session_id: SESSION_ID,
+        p_auth_user_id: AUTH_USER_ID,
+        p_email_key: emailKey,
+        p_link_token_hash: toByteaHex(hashLinkToken(LINK_TOKEN)),
+      },
+    ]);
+  });
+
+  it("最初の手段の登録を始めると、前に終えなかった手段を消してから、認証アプリの手段を作る(FR-247、SCR-004)", async () => {
+    const { fake, deps } = createFake({
+      ...pending,
+      factors: [
+        {
+          id: "old-factor",
+          status: "unverified",
+          created_at: "2026-12-07T00:00:00Z",
+        },
+      ],
+    });
+
+    expect(await startEnrollment(deps, TOKENS, LINK_TOKEN)).toEqual({
+      status: "started",
+      factorId: "new-factor",
+      qrCode: "data:image/svg+xml;utf-8,",
+      secret: "SECRET",
+    });
+    expect(fake.factors.map((f) => f.id)).toEqual(["new-factor"]);
+    expect(fake.enrollArgs).toEqual([
+      {
+        factorType: "totp",
+        ...secondFactorNames(new Date("2026-12-08T00:00:00Z"), new Set()),
+      },
+    ]);
+  });
+
+  it("使えるリンクは、リンクのハッシュでデータベースに確かめ、リンクが指すアカウントと種類を返す(AUTH-017)", async () => {
+    const { fake, deps } = createFake();
+
+    expect(await checkEnrollmentLink(deps, LINK_TOKEN)).toEqual({
+      status: "usable",
+      authUserId: AUTH_USER_ID,
+      accountKind: "admin",
+    });
+    expect(argsOf(fake, "account_check_second_factor_link")).toEqual([
+      { p_token_hash: toByteaHex(hashLinkToken(LINK_TOKEN)) },
+    ]);
+  });
+
+  it("違うコードは、ログインと同じメールアドレスの鍵で、間違いを数える(AUTH-028)", async () => {
+    const { fake, deps } = createFake(pending);
+
+    await verifySecondFactor(deps, TOKENS, WRONG_CODE);
+
+    expect(argsOf(fake, "account_record_second_factor_failure")).toEqual([
+      { p_email_key: emailKey },
+    ]);
+  });
+});
+
+describe("2段階目の確認の、コードの形と、Supabase の認証の誤り", () => {
+  it.each(["1234567", "a123456", "123456a"])(
+    "6桁の数字でないコード(%s)は、Supabase の認証に送らず、間違いとして数えない(AUTH-022)",
+    async (code) => {
+      const { fake, deps } = createFake(pending);
+
+      expect(await verifySecondFactor(deps, TOKENS, code)).toEqual({
+        status: "invalid_code",
+      });
+      expect(fake.challengedFactorIds).toEqual([]);
+      expect(fake.secondFactorFailures).toBe(0);
+    },
+  );
+
+  it.each([
+    ["手段が見つからない", 404, "mfa_factor_not_found"],
+    ["確認の期限が切れた", 422, "mfa_challenge_expired"],
+  ] as const)(
+    "%sときは、コードの間違いとして数え、invalid_code を返す",
+    async (_name, status, code) => {
+      const { fake, deps } = createFake({
+        ...pending,
+        authErrors: {
+          challengeAndVerify: new AuthApiError("error", status, code),
+        },
+      });
+
+      expect(await verifySecondFactor(deps, TOKENS, RIGHT_CODE)).toEqual({
+        status: "invalid_code",
+      });
+      expect(fake.secondFactorFailures).toBe(1);
+    },
+  );
+
+  it("Supabase の認証が、コードの間違いでない誤りを返したときは、例外を投げ、間違いとして数えない", async () => {
+    const error = new AuthApiError(
+      "Internal server error",
+      500,
+      "unexpected_failure",
+    );
+    const { fake, deps } = createFake({
+      ...pending,
+      authErrors: { challengeAndVerify: error },
+    });
+
+    await expect(verifySecondFactor(deps, TOKENS, RIGHT_CODE)).rejects.toBe(
+      error,
+    );
+    expect(fake.secondFactorFailures).toBe(0);
+  });
+
+  it("ログインの状態が読めない人(ログインしていない、期限が切れた)には、null と not_pending を返す", async () => {
+    const { fake, deps } = createFake({ loginStatus: null });
+
+    expect(await getPendingSecondFactor(deps, TOKENS.accessToken)).toBeNull();
+    expect(await verifySecondFactor(deps, TOKENS, RIGHT_CODE)).toEqual({
+      status: "not_pending",
+    });
+    expect(fake.challengedFactorIds).toEqual([]);
   });
 });

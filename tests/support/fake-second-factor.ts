@@ -63,6 +63,8 @@ export type FakeFactor = {
   id: string;
   status: "verified" | "unverified";
   created_at: string;
+  // 手段の名前。入れないときは、名前のない手段(null)として返す。
+  friendly_name?: string;
 };
 
 type RpcResult = { data: unknown; error: unknown };
@@ -100,6 +102,8 @@ export type Fake = {
   challengedFactorIds: string[];
   // パスワードを確かめた回数(signInWithPassword を呼んだ回数)。
   passwordChecks: number;
+  // Supabase の認証の enroll に渡した値。手段の種類と名前を確かめるために使う。
+  enrollArgs: Record<string, unknown>[];
 };
 
 export function createFake(overrides: Partial<Fake> = {}): {
@@ -127,6 +131,7 @@ export function createFake(overrides: Partial<Fake> = {}): {
     calls: [],
     challengedFactorIds: [],
     passwordChecks: 0,
+    enrollArgs: [],
     ...overrides,
   };
 
@@ -221,13 +226,17 @@ export function createFake(overrides: Partial<Fake> = {}): {
       admin: {
         signOut: async () => ({ error: null }),
         mfa: {
-          listFactors: async () => ({
+          // 管理用の操作は、渡したアカウントの手段だけを返す。手段は、すべて AUTH_USER_ID のものである。
+          listFactors: async ({ userId }: { userId: string }) => ({
             data: {
-              factors: fake.factors.map((f) => ({
-                ...f,
-                factor_type: "totp",
-                friendly_name: null,
-              })),
+              factors:
+                userId === AUTH_USER_ID
+                  ? fake.factors.map((f) => ({
+                      ...f,
+                      factor_type: "totp",
+                      friendly_name: f.friendly_name ?? null,
+                    }))
+                  : [],
             },
             error: null,
           }),
@@ -238,7 +247,7 @@ export function createFake(overrides: Partial<Fake> = {}): {
           const all = fake.factors.map((f) => ({
             ...f,
             factor_type: "totp",
-            friendly_name: null,
+            friendly_name: f.friendly_name ?? null,
           }));
           return {
             data: { all, totp: all.filter((f) => f.status === "verified") },
@@ -249,7 +258,8 @@ export function createFake(overrides: Partial<Fake> = {}): {
           fake.factors = fake.factors.filter((f) => f.id !== factorId);
           return { error: null };
         },
-        enroll: async () => {
+        enroll: async (args: Record<string, unknown>) => {
+          fake.enrollArgs.push(args);
           if (fake.authErrors.enroll) {
             return { data: null, error: fake.authErrors.enroll };
           }
