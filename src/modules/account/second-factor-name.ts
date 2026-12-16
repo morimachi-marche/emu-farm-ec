@@ -4,7 +4,7 @@
 // otpauth の書式では発行者の名前にコロンを使えず、スラッシュは QR コードの中身の区切りと重なるため、
 // 日時はハイフンでつなぐ。
 
-const siteName = "天空の森エミュー牧場";
+const siteName = "森町マルシェ";
 const namePrefix = "認証アプリ ";
 const labelPattern = /^\d{4}-\d{2}-\d{2} \d{2}-\d{2}-\d{2}(?: \(\d+\))?$/;
 
