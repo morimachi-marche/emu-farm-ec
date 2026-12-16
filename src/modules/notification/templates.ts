@@ -3,7 +3,7 @@
 
 export type Mail = { to: string; subject: string; text: string };
 
-const siteName = "天空の森エミュー牧場";
+const siteName = "森町マルシェ";
 
 // 登録の確認(IF-084)。
 export function registrationConfirmationMail(

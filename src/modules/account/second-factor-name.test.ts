@@ -25,7 +25,7 @@ describe("secondFactorNames", () => {
     const names = secondFactorNames(now, new Set());
     expect(names).toEqual({
       friendlyName: "認証アプリ 2026-12-02 15-59-37",
-      issuer: "天空の森エミュー牧場 2026-12-02 15-59-37",
+      issuer: "森町マルシェ 2026-12-02 15-59-37",
     });
     expect(names.issuer).not.toMatch(/[:/]/);
     expect(names.friendlyName).not.toMatch(/[:/]/);
@@ -41,7 +41,7 @@ describe("secondFactorNames", () => {
     );
     expect(names).toEqual({
       friendlyName: "認証アプリ 2026-12-02 15-59-37 (3)",
-      issuer: "天空の森エミュー牧場 2026-12-02 15-59-37 (3)",
+      issuer: "森町マルシェ 2026-12-02 15-59-37 (3)",
     });
   });
 });
