@@ -1,7 +1,7 @@
 -- 招待への同意と、生産者の役割(Issue #269)の表と関数を確かめる。
 -- ログインしている人の求めは、立場を authenticated にし、アクセストークンの中身(request.jwt.claims)を置いて確かめる。
 begin;
-select plan(54);
+select plan(55);
 
 -- 表と関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -62,7 +62,9 @@ delete from auth.users;
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a1', 'owner@example.com'),
   ('00000000-0000-0000-0000-0000000000d1', 'member@example.com'),
-  ('00000000-0000-0000-0000-0000000000e1', 'producer@example.com');
+  ('00000000-0000-0000-0000-0000000000e1', 'producer@example.com'),
+  -- 会員でも管理者でもない、招待と違うメールアドレスのアカウント。
+  ('00000000-0000-0000-0000-0000000000f9', 'stranger@example.com');
 insert into public.admins (id, auth_user_id, role, removed_at) values
   ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a1', 'owner', null);
 insert into public.members (id, auth_user_id, terms_agreed_at) values
@@ -184,8 +186,8 @@ select is(public.producer_accept_invitation('\x06', null), 'refused',
 select is(public.producer_accept_invitation('\xff', null), 'not_found', 'ないリンクでは、同意できない');
 select is(public.producer_accept_invitation('\x07', null), 'path_changed',
   '会員がいないメールアドレスで、アカウントを渡さずに呼ぶと、path_changed');
-select is(public.producer_accept_invitation('\x07', '00000000-0000-0000-0000-0000000000d1'), 'invalid_account',
-  '招待のメールアドレスと違うアカウントを渡すと、invalid_account');
+select is(public.producer_accept_invitation('\x07', '00000000-0000-0000-0000-0000000000f9'), 'invalid_account',
+  '招待のメールアドレスと違うアカウントを渡すと、会員でなくても invalid_account');
 select is(public.producer_accept_invitation('\x01', '00000000-0000-0000-0000-0000000000d1'), 'invalid_account',
   'すでに会員を指しているアカウントを渡すと、invalid_account');
 select is(public.producer_accept_invitation('\x06', '00000000-0000-0000-0000-0000000000a1'), 'refused',
@@ -275,6 +277,11 @@ select ok(
   not exists (select 1 from auth.sessions where user_id = '00000000-0000-0000-0000-0000000000d1')
   and not exists (select 1 from public.login_sessions where auth_user_id = '00000000-0000-0000-0000-0000000000d1'),
   '役割が付くと、その会員のログインの状態を、Supabase の認証とサイトの両方から消す(FR-253)'
+);
+select ok(
+  exists (select 1 from auth.sessions where user_id = '00000000-0000-0000-0000-0000000000a1')
+  and exists (select 1 from public.login_sessions where auth_user_id = '00000000-0000-0000-0000-0000000000a1'),
+  '役割が付いても、ほかの人のログインの状態は消さない'
 );
 select ok(public.account_requires_second_factor('00000000-0000-0000-0000-0000000000d1'),
   '役割が付いた会員は、2段階認証が要る');
