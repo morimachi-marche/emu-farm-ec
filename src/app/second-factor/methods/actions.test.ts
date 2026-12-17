@@ -270,7 +270,8 @@ describe("submitEnrollmentLogin", () => {
       status: "logged_in",
       tokens: newTokens,
       resetMarkerUsed: false,
-      secondFactor: "required",
+      secondFactor: "enroll",
+      enrollmentLink: { status: "not_sent" },
     });
 
     await expect(
@@ -302,7 +303,8 @@ describe("submitEnrollmentLogin", () => {
       status: "logged_in",
       tokens: newTokens,
       resetMarkerUsed: false,
-      secondFactor: "required",
+      secondFactor: "enroll",
+      enrollmentLink: { status: "not_sent" },
     });
 
     await expect(
