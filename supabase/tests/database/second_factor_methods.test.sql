@@ -138,8 +138,6 @@ select is(
 -- 追加を終える(FR-226、FR-228)。
 update public.login_sessions set reauthenticated_at = now()
 where session_id = '10000000-0000-0000-0000-0000000000b1';
-insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at) values
-  ('40000000-0000-0000-0000-0000000000f3', '00000000-0000-0000-0000-0000000000b1', 'staff 3', 'totp', 'verified', now(), now());
 -- オーナーも、確かめ直したところとする(スタッフの追加で変わらないことを確かめる)。
 update public.login_sessions set reauthenticated_at = now()
 where session_id = '10000000-0000-0000-0000-0000000000a1';
@@ -153,6 +151,9 @@ select is(
   'rejected',
   'ログインの途中の画面からは、追加を終えない'
 );
+-- この画面で追加した手段 F3(断った呼び出しのあとに足し、登録の知らせを記録するのが completed の呼び出しであることを確かめる)。
+insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at) values
+  ('40000000-0000-0000-0000-0000000000f3', '00000000-0000-0000-0000-0000000000b1', 'staff 3', 'totp', 'verified', now(), now());
 select is(
   (public.account_finish_second_factor_addition('10000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b1')).status,
   'completed',
