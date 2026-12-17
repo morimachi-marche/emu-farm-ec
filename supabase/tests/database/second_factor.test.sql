@@ -2,7 +2,7 @@
 -- Supabase の認証の手段(auth.mfa_factors)とログインの状態の aal(auth.sessions)は、行を直接作って確かめる。
 -- ログインしている人の求めは、立場を authenticated にし、アクセストークンの中身(request.jwt.claims)を置いて確かめる。
 begin;
-select plan(44);
+select plan(45);
 
 -- 表と関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -299,6 +299,13 @@ select is(
    where kind = 'second_factor_registered' and second_factor_id = '40000000-0000-0000-0000-0000000000b1'),
   1,
   '登録の知らせを記録していなかった手段にも、記録する'
+);
+
+-- 登録の知らせの宛先は、会員なら会員、管理者なら管理者である(FR-228)。
+select is(
+  public.account_notification_recipient('00000000-0000-0000-0000-0000000000d1')::text,
+  '(00000000-0000-0000-0000-0000000000d2,)',
+  '会員のアカウントの知らせの宛先は、その会員である'
 );
 
 -- 2段階認証が要らない会員と、1時間を過ぎたログインの途中は、終えない。
