@@ -37,9 +37,10 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000b1', 'b@example.com'),
   ('00000000-0000-0000-0000-0000000000c1', 'c@example.com');
 
+-- 会員 B を先に入れる。退会する会員の選び方が誤っていると、先にある B が選ばれ、下の確認で分かる。
 insert into public.members (id, auth_user_id, terms_agreed_at) values
-  ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a1', now()),
   ('00000000-0000-0000-0000-0000000000b2', '00000000-0000-0000-0000-0000000000b1', now()),
+  ('00000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a1', now()),
   ('00000000-0000-0000-0000-0000000000c2', '00000000-0000-0000-0000-0000000000c1', now());
 
 insert into auth.sessions (id, user_id) values
@@ -162,9 +163,11 @@ select is_empty(
 );
 select ok(
   exists (select 1 from public.login_sessions where auth_user_id = '00000000-0000-0000-0000-0000000000b1')
+  and exists (select 1 from auth.sessions where user_id = '00000000-0000-0000-0000-0000000000b1')
+  and (select withdrawn_at from public.members where id = '00000000-0000-0000-0000-0000000000b2') is null
   and (select revoked_at from public.expiring_links where id = '30000000-0000-0000-0000-0000000000b1') is null
   and (select reset_marker_hash from public.login_throttles where email_key = '\xb1') is not null,
-  'ほかの会員のログインの状態、リンク、印は変わらない'
+  'ほかの会員は退会せず、ログインの状態、リンク、印は変わらない'
 );
 
 -- 退会した会員。

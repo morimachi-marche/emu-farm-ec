@@ -1,7 +1,7 @@
 -- 送り先の住所(Issue #262)の表と関数を確かめる。
 -- ログインしている会員の求めは、立場を authenticated にし、アクセストークンの中身(request.jwt.claims)を置いて確かめる。
 begin;
-select plan(33);
+select plan(37);
 
 -- 表と関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -125,6 +125,29 @@ select is_empty(
   $$select 1 from public.member_addresses where is_default$$,
   'いつもの送り先なしになる'
 );
+select public.member_set_default_address((select id from public.member_addresses where recipient_name = '祖母'));
+select is(
+  (public.member_update_address(
+    (select id from public.member_addresses where recipient_name = '自宅'),
+    '自宅', '0600001', 1::smallint, '札幌市中央区北1条西1', '0111234567', true, null
+  )).status,
+  'saved',
+  '更新で、いつもの送り先にできる'
+);
+select results_eq(
+  $$select recipient_name from public.member_addresses where is_default$$,
+  $$values ('自宅'::text)$$,
+  '更新でいつもの送り先にすると、前のいつもの送り先は外れる'
+);
+select public.member_update_address(
+  (select id from public.member_addresses where recipient_name = '実家(母)'),
+  '実家(母)', '9000002', 47::smallint, '那覇市2-2', '09087654321', false, null
+);
+select results_eq(
+  $$select recipient_name from public.member_addresses where is_default$$,
+  $$values ('自宅'::text)$$,
+  'いつもの送り先でない住所を、チェックを外したまま更新しても、いつもの送り先は変わらない'
+);
 
 -- 削除。いつもの送り先を消すと、いつもの送り先なしになり、ほかの住所を自動で選ばない。
 select public.member_set_default_address((select id from public.member_addresses where recipient_name = '祖母'));
@@ -230,6 +253,15 @@ select is(
 select is_empty(
   $$select 1 from public.member_addresses$$,
   '記録にないログインの状態では、住所を読めない'
+);
+
+-- 会員 A の保存、更新、いつもの送り先の変更は、会員 B の住所を変えない。
+reset role;
+select results_eq(
+  $$select recipient_name, is_default from public.member_addresses
+    where member_id = '00000000-0000-0000-0000-0000000000b2'$$,
+  $$values ('会員B'::text, true)$$,
+  'ほかの会員の住所と、いつもの送り先は変わらない'
 );
 
 select * from finish();
