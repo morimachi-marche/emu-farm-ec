@@ -273,7 +273,7 @@ describe("submitPendingLogout", () => {
     },
   );
 
-  it("ログインの状態がない人は、ログアウトを呼ばずに Cookie を消し、会員の入口へ移す", async () => {
+  it("アクセストークンの Cookie がなければログアウトを呼ばずに Cookie を消し、ログインの状態がない人は会員の入口へ移す", async () => {
     mocks.getCurrentLoginStatus.mockResolvedValue(null);
     mocks.cookies.delete("login_access_token");
 

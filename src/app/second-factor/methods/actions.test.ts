@@ -347,7 +347,7 @@ describe("submitEnrollmentFinish", () => {
       tokens: newTokens,
       accountKind: "member",
       notificationIds: ["notification-1"],
-      resetMarkerUsed: false,
+      resetMarkerUsed: true,
     });
 
     await expect(

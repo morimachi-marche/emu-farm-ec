@@ -61,7 +61,7 @@ beforeEach(() => {
 });
 
 describe("logInForEnrollment", () => {
-  it("リンクが使えないときは、パスワードを確かめずに link_unusable を返す", async () => {
+  it("リンクが使えないときは、パスワードを確かめずに link_unusable を返す(FR-247)", async () => {
     mocks.checkEnrollmentLink.mockResolvedValue({ status: "unusable" });
 
     expect(await logInForEnrollment(input, "link", "203.0.113.7")).toEqual({
@@ -97,7 +97,7 @@ describe("logInForEnrollment", () => {
     },
   );
 
-  it("リンクと違うアカウントでログインしたときは、そのログインの状態を終わらせ、パスワードの間違いと同じ結果を返す(AUTH-012)", async () => {
+  it("リンクと違うアカウントでログインしたときは、そのログインの状態を終わらせ、パスワードの間違いと同じ結果を返す(FR-247、AUTH-012)", async () => {
     mocks.checkEnrollmentLink.mockResolvedValue({
       status: "usable",
       authUserId: "user-1",
