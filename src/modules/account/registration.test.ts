@@ -340,6 +340,17 @@ describe("applyForRegistration", () => {
     expect(remaining.filter((notification) => notification)).toHaveLength(1);
   });
 
+  it("メールアドレスの重なりでない理由でアカウントを作れなかったときは、例外を投げる", async () => {
+    const email = uniqueEmail();
+
+    // Supabase の認証は、72バイトを超えるパスワードでは、アカウントを作らない。
+    // 入口(validateRegistrationApplication)を通さずに渡し、アカウントを作れない場合を作る。
+    await expect(
+      applyForRegistration(deps(), { email, password: "a".repeat(73) }),
+    ).rejects.toThrow();
+    expect((await findTarget(email)).kind).toBe("new");
+  });
+
   it("大文字と小文字だけが違うメールアドレスは、同じメールアドレスとして扱い、アカウントを2つ作らない", async () => {
     const previous = await createAuthUser(db);
 

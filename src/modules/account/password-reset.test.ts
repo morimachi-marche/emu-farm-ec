@@ -147,6 +147,22 @@ describe("requestPasswordReset", () => {
     expect(links).toHaveLength(1);
   });
 
+  it("再設定のリンクの期限は、申し込みから1時間である", async () => {
+    const member = await createMember(db, { password: oldPassword });
+    const now = new Date();
+
+    await requestPasswordReset(
+      { ...requestDeps(), now: () => now },
+      member.email,
+    );
+
+    const links = await findResetLinks(member.authUserId);
+    expect(links).toHaveLength(1);
+    expect(new Date(links[0].expires_at)).toEqual(
+      new Date(now.getTime() + hour),
+    );
+  });
+
   it("管理者のメールアドレスにも、再設定のリンクと知らせを記録する(FR-149)", async () => {
     const staff = await createStaff(db, { password: oldPassword });
 
