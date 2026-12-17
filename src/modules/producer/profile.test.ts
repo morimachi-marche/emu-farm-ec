@@ -363,14 +363,14 @@ describe("validatePage", () => {
   it("前後の空白を外し、紹介文の中の改行は残す", () => {
     expect(
       validatePage({
-        displayName: " 天空の森 ",
-        introduction: "\n エミューを育てています。\n卵も出します。\n",
+        displayName: " 見本農園 ",
+        introduction: "\n 野菜を育てています。\n卵も出します。\n",
       }),
     ).toEqual({
       ok: true,
       value: {
-        displayName: "天空の森",
-        introduction: "エミューを育てています。\n卵も出します。",
+        displayName: "見本農園",
+        introduction: "野菜を育てています。\n卵も出します。",
       },
     });
   });
@@ -463,10 +463,10 @@ function fakeUserClient(result: Result) {
 describe("getProducerProfile", () => {
   const row = {
     producer_id: PRODUCER_ID,
-    display_name: "天空の森",
+    display_name: "見本農園",
     introduction: null,
     seller_type: "corporation",
-    seller_name: "株式会社 天空",
+    seller_name: "株式会社 見本",
     representative_name: "山田 花子",
     postal_code: "1000001",
     prefecture_code: 13,
@@ -483,11 +483,11 @@ describe("getProducerProfile", () => {
       await getProducerProfile(fake.deps, ACCESS_TOKEN, PRODUCER_ID),
     ).toEqual({
       producerId: PRODUCER_ID,
-      displayName: "天空の森",
+      displayName: "見本農園",
       introduction: null,
       legalNotice: {
         sellerType: "corporation",
-        sellerName: "株式会社 天空",
+        sellerName: "株式会社 見本",
         representativeName: "山田 花子",
         postalCode: "1000001",
         prefectureCode: 13,
@@ -545,7 +545,7 @@ describe("getProducerProfile", () => {
 describe("getPublicProducerProfile", () => {
   const row = {
     producer_id: PRODUCER_ID,
-    display_name: "天空の森",
+    display_name: "見本農園",
     introduction: "紹介",
     seller_type: "individual",
     seller_name: "山田 太郎",
@@ -574,7 +574,7 @@ describe("getPublicProducerProfile", () => {
   it("ログインしていない人の立場で、その生産者の行を読む(FR-210)", async () => {
     const fake = fakePublicClient({ data: row, error: null });
     const profile = await getPublicProducerProfile(fake.deps, PRODUCER_ID);
-    expect(profile?.displayName).toBe("天空の森");
+    expect(profile?.displayName).toBe("見本農園");
     expect(profile?.legalNotice?.sellerName).toBe("山田 太郎");
     expect(fake.createPublicClient).toHaveBeenCalledWith();
     expect(fake.from).toHaveBeenCalledWith("producer_profiles");
@@ -634,7 +634,7 @@ describe("公開の情報の保存", () => {
     const fake = fakeUserClient({ data: "saved", error: null });
     await saveLegalNotice(fake.deps, ACCESS_TOKEN, {
       sellerType: "corporation",
-      sellerName: "株式会社 天空",
+      sellerName: "株式会社 見本",
       representativeName: "山田 花子",
       postalCode: "1000001",
       prefectureCode: 13,
@@ -663,11 +663,11 @@ describe("公開の情報の保存", () => {
   it("生産者のページの情報は、入れた項目を渡す", async () => {
     const fake = fakeUserClient({ data: "saved", error: null });
     await savePage(fake.deps, ACCESS_TOKEN, {
-      displayName: "天空の森",
+      displayName: "見本農園",
       introduction: "紹介",
     });
     expect(fake.rpc).toHaveBeenCalledWith("producer_save_page", {
-      p_display_name: "天空の森",
+      p_display_name: "見本農園",
       p_introduction: "紹介",
     });
   });

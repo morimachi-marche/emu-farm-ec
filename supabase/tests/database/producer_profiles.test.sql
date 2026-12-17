@@ -317,7 +317,7 @@ select row_eq(
   '個人の表記では、代表者または責任者の氏名を空にして保存する。住所は、分けて保存する'
 );
 select is(
-  public.producer_save_legal_notice('corporation', '株式会社 天空', '1000001', 13::smallint, '千代田区千代田1-1', '0311112222', '山田 花子'),
+  public.producer_save_legal_notice('corporation', '株式会社 見本', '1000001', 13::smallint, '千代田区千代田1-1', '0311112222', '山田 花子'),
   'saved',
   '法人の表記を、代表者または責任者の氏名とともに保存できる'
 );
@@ -328,7 +328,7 @@ select row_eq(
   '法人の表記では、代表者または責任者の氏名を保存する。建物名は、渡さないと空にする'
 );
 select is(
-  public.producer_save_legal_notice('corporation', '株式会社 天空', '1000001', 13::smallint, '千代田区千代田1-1', '0311112222'),
+  public.producer_save_legal_notice('corporation', '株式会社 見本', '1000001', 13::smallint, '千代田区千代田1-1', '0311112222'),
   'invalid',
   '法人で、代表者または責任者の氏名がないときは、保存しない'
 );
@@ -405,19 +405,19 @@ select is(
 select row_eq(
   $$select seller_type, seller_name, representative_name, postal_code
     from public.producer_profiles where producer_id = '30000000-0000-0000-0000-000000000001'$$,
-  row('corporation'::text, '株式会社 天空'::text, '山田 花子'::text, '1000001'::text),
+  row('corporation'::text, '株式会社 見本'::text, '山田 花子'::text, '1000001'::text),
   '保存しなかったときは、前の表記のまま変えない'
 );
 
 -- 生産者のページの情報(FR-014)。
-select is(public.producer_save_page('天空の森', 'エミューを育てています。'), 'saved', '生産者のページの情報を保存できる');
+select is(public.producer_save_page('見本農園', '野菜を育てています。'), 'saved', '生産者のページの情報を保存できる');
 select row_eq(
   $$select display_name, introduction from public.producer_profiles where producer_id = '30000000-0000-0000-0000-000000000001'$$,
-  row('天空の森'::text, 'エミューを育てています。'::text),
+  row('見本農園'::text, '野菜を育てています。'::text),
   '生産者のページの情報が保存される'
 );
 select is(public.producer_save_page(repeat('あ', 51), null), 'invalid', '長すぎる表示名は、保存しない');
-select is(public.producer_save_page(' 天空', null), 'invalid', '前後に空白のある表示名は、保存しない');
+select is(public.producer_save_page(' 見本', null), 'invalid', '前後に空白のある表示名は、保存しない');
 select is(public.producer_save_page(), 'saved', '生産者のページの情報は、空にできる');
 select row_eq(
   $$select display_name, introduction from public.producer_profiles where producer_id = '30000000-0000-0000-0000-000000000001'$$,
