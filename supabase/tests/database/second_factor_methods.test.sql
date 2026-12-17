@@ -199,10 +199,11 @@ select is(
   'not_verified_with_remaining',
   'この画面が最後に確かめた手段は、消さない'
 );
+-- ほかの画面(b2)は F2 で確かめている。F3 を消そうとして、ほかの画面ではなく、この画面の手段で判断することを確かめる。
 update auth.sessions set factor_id = null where id = '10000000-0000-0000-0000-0000000000b1';
 select is(
   (public.account_remove_second_factor('10000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b1',
-    '40000000-0000-0000-0000-0000000000f2', '\xb1')).status,
+    '40000000-0000-0000-0000-0000000000f3', '\xb1')).status,
   'not_verified_with_remaining',
   'この画面が最後に確かめた手段がないときは、消さない'
 );
