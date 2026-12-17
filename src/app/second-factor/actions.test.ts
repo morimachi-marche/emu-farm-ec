@@ -186,16 +186,19 @@ describe("submitSecondFactorCode", () => {
     },
   );
 
-  it("データベースで2段階目を終えられなかったときは、failed を返す", async () => {
-    mocks.verifySecondFactor.mockResolvedValue({ status: "rejected" });
+  it.each(["rejected", "link_unusable"] as const)(
+    "データベースで2段階目を終えられなかったとき(%s)は、failed を返す",
+    async (status) => {
+      mocks.verifySecondFactor.mockResolvedValue({ status });
 
-    expect(
-      await submitSecondFactorCode(
-        initialSecondFactorCodeFormState,
-        form({ code: "123456" }),
-      ),
-    ).toEqual({ status: "failed" });
-  });
+      expect(
+        await submitSecondFactorCode(
+          initialSecondFactorCodeFormState,
+          form({ code: "123456" }),
+        ),
+      ).toEqual({ status: "failed" });
+    },
+  );
 
   it.each(["not_pending", "no_factor"] as const)(
     "ログインの途中でない、または、手段がないとき(%s)は、行き先をページに決めさせる",
@@ -263,10 +266,24 @@ describe("submitPendingLogout", () => {
 
       await expect(submitPendingLogout()).rejects.toThrow(`redirect:${path}`);
       expect(mocks.logOut).toHaveBeenCalledWith("access", "203.0.113.7");
-      expect(mocks.cookies.has("login_access_token")).toBe(false);
-      expect(mocks.cookies.has("login_refresh_token")).toBe(false);
+      expect(mocks.deleted).toEqual([
+        { name: "login_access_token", path: "/" },
+        { name: "login_refresh_token", path: "/" },
+      ]);
     },
   );
+
+  it("ログインの状態がない人は、ログアウトを呼ばずに Cookie を消し、会員の入口へ移す", async () => {
+    mocks.getCurrentLoginStatus.mockResolvedValue(null);
+    mocks.cookies.delete("login_access_token");
+
+    await expect(submitPendingLogout()).rejects.toThrow(/^redirect:\/login$/);
+    expect(mocks.logOut).not.toHaveBeenCalled();
+    expect(mocks.deleted).toEqual([
+      { name: "login_access_token", path: "/" },
+      { name: "login_refresh_token", path: "/" },
+    ]);
+  });
 });
 
 describe("submitSecondFactorCode(画面のスクリプトが動く前に送られたとき)", () => {
