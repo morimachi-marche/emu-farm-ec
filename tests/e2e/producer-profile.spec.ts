@@ -147,10 +147,10 @@ test("生産者は、生産者の情報の画面で、表記、生産者のペ�
   const producerPage = page.getByRole("region", { name: "生産者のページ" });
   await producerPage
     .getByRole("textbox", { name: "表示名(なければ空のまま)" })
-    .fill("天空の森エミュー牧場");
+    .fill("見本農園");
   await producerPage
     .getByRole("textbox", { name: "紹介文(なければ空のまま)" })
-    .fill("エミューを育てています。\n卵とオイルを出します。");
+    .fill("野菜を育てています。\n漬物も出します。");
   await producerPage
     .getByRole("button", { name: "生産者のページの情報を保存する" })
     .click();
@@ -162,7 +162,7 @@ test("生産者は、生産者の情報の画面で、表記、生産者のペ�
   ).toBeVisible();
   await expect(
     producerPage.getByRole("textbox", { name: "紹介文(なければ空のまま)" }),
-  ).toHaveValue("エミューを育てています。\n卵とオイルを出します。");
+  ).toHaveValue("野菜を育てています。\n漬物も出します。");
 
   // 発送元の都道府県(FR-028)。選ばないと保存しない。
   const shippingOrigin = page.getByRole("region", { name: "発送元" });
@@ -218,7 +218,7 @@ test("生産者は、生産者の情報の画面で、表記、生産者のペ�
   // 購入者が見るページ(生産者のページ、表記のページ)には、掛売り契約の有無を示さない(議事録_2026_1211)。
   // ページが表示されたことを、保存した表示名と氏名で確かめてから、示していないことを確かめる。
   for (const [path, shown] of [
-    [`/producers/${producer.producerId}`, "天空の森エミュー牧場"],
+    [`/producers/${producer.producerId}`, "見本農園"],
     [`/producers/${producer.producerId}/legal-notice`, "山田 太郎"],
   ]) {
     await page.goto(path);

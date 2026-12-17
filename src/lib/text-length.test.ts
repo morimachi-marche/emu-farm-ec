@@ -9,7 +9,7 @@ describe("characterLength", () => {
   });
 
   it("ふつうの文字と空の文字列を数える", () => {
-    expect(characterLength("天空の森")).toBe(4);
+    expect(characterLength("見本農園")).toBe(4);
     expect(characterLength("")).toBe(0);
   });
 });

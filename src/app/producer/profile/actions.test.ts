@@ -58,7 +58,7 @@ function form(values: Record<string, string>): FormData {
 
 const legalNotice = {
   sellerType: "corporation",
-  sellerName: "株式会社 天空",
+  sellerName: "株式会社 見本",
   representativeName: "山田 花子",
   postalCode: "100-0001",
   prefectureCode: "13",
@@ -82,7 +82,7 @@ describe("saveLegalNoticeAction", () => {
     ).rejects.toThrow("redirect:/producer/profile?result=legal_notice_saved");
     expect(mocks.saveProducerLegalNotice).toHaveBeenCalledWith("access-1", {
       sellerType: "corporation",
-      sellerName: "株式会社 天空",
+      sellerName: "株式会社 見本",
       representativeName: "山田 花子",
       postalCode: "1000001",
       prefectureCode: 13,
@@ -131,11 +131,11 @@ describe("savePageAction", () => {
     await expect(
       savePageAction(
         idle,
-        form({ displayName: " 天空の森 ", introduction: "" }),
+        form({ displayName: " 見本農園 ", introduction: "" }),
       ),
     ).rejects.toThrow("redirect:/producer/profile?result=page_saved");
     expect(mocks.saveProducerPage).toHaveBeenCalledWith("access-1", {
-      displayName: "天空の森",
+      displayName: "見本農園",
       introduction: null,
     });
   });
