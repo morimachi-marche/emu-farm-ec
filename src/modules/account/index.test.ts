@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// 手段を登録するためのリンクを開いた画面のログイン(logInForEnrollment)の決まりを確かめる(FR-247、FR-248、AUTH-012)。
+// 手段を登録するためのリンクを開いた画面のログイン(logInForEnrollment)の決まりを確かめる(FR-247、FR-248)。
 // パスワードの確かめとリンクの確かめは、それぞれのモジュールのテストで確かめる。ここでは、それらを置き換え、
 // リンクが指すアカウントと、パスワードでログインしたアカウントを突き合わせる決まりだけを確かめる。
 
@@ -101,7 +101,7 @@ describe("logInForEnrollment", () => {
     },
   );
 
-  it("リンクと違うアカウントでログインしたときは、そのログインの状態を終わらせ、パスワードの間違いと同じ結果を返す(FR-247、AUTH-012)", async () => {
+  it("リンクと違うアカウントでログインしたときは、そのログインの状態を終わらせ、パスワードの間違いと同じ結果を返す(FR-247)", async () => {
     mocks.checkEnrollmentLink.mockResolvedValue({
       status: "usable",
       authUserId: "user-1",
