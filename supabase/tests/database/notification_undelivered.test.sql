@@ -1,6 +1,6 @@
 -- 届かなかったメールの記録(Issue #235)の表と関数を確かめる。
 begin;
-select plan(7);
+select plan(8);
 
 -- 単体テスト(Vitest)などが残した記録に、結果が左右されないように、このテストの中だけで空にする(最後に rollback で戻る)。
 delete from public.sent_notifications;
@@ -36,6 +36,13 @@ select ok(
     where id = '20000000-0000-0000-0000-0000000000e1'
   ),
   '届かなかった日時のない、送っていない知らせは、送り直す知らせに入る'
+);
+select ok(
+  not exists (
+    select 1 from public.notification_list_unsent(100)
+    where id = '20000000-0000-0000-0000-0000000000e2'
+  ),
+  '送った知らせは、送り直す知らせに入らない'
 );
 
 -- 送るときに、宛先を受け付けなかった(IF-107)。

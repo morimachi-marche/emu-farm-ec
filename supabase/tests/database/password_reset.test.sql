@@ -1,7 +1,7 @@
 -- パスワードの再設定と、ログインの制限(Issue #233)の表と関数を確かめる。
 -- 期限は、記録した日時を過去にして確かめる(TST-025)。
 begin;
-select plan(44);
+select plan(45);
 
 -- 表と関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -264,11 +264,17 @@ select is(
 
 -- ログインに成功すると、数を0に戻す。
 do $$ begin perform public.account_record_login_failure('\x01') from generate_series(1, 9); end $$;
+do $$ begin perform public.account_record_login_failure('\x05') from generate_series(1, 10); end $$;
 do $$ begin perform public.account_record_login_success('\x01', '00000000-0000-0000-0000-0000000000a1'); end $$;
 select is(
   public.account_login_allowed('\x01', null),
   true,
   'ログインに成功すると、数を0に戻す'
+);
+select is(
+  public.account_login_allowed('\x05', null),
+  false,
+  'ログインに成功しても、ほかのメールアドレスの数は0に戻さない'
 );
 
 -- 再設定のあとの印(AUTH-027)。

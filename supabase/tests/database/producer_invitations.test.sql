@@ -1,7 +1,7 @@
 -- 生産者の招待(Issue #267)の表と関数を確かめる。
 -- ログインしている人の求めは、立場を authenticated にし、アクセストークンの中身(request.jwt.claims)を置いて確かめる。
 begin;
-select plan(47);
+select plan(48);
 
 -- 表と関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -294,6 +294,15 @@ select ok(
       and used_at is null and revoked_at is null
   ),
   '取り消すと、その招待のリンクは使えなくなる'
+);
+select ok(
+  exists (
+    select 1 from public.producer_invitations i
+    join public.expiring_links l on l.producer_invitation_id = i.id
+    where i.email = 'removed@example.com' and i.cancelled_at is null
+      and l.used_at is null and l.revoked_at is null
+  ),
+  '取り消しても、ほかの招待と、そのリンクは使えるまま'
 );
 select is(
   (select count(*)::integer from public.expiring_links where producer_invitation_id = (select id from farmer_invitation)),

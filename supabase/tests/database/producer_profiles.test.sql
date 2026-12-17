@@ -4,7 +4,7 @@
 -- 表記の必要な項目が欠けていると保存しないこと(FR-012)、掛売り契約の有無を保存でき(FR-286)、答えたあとは空に戻せないこと(ENT-005)を確かめる。
 -- ログインしている人の求めは、立場を authenticated にし、アクセストークンの中身(request.jwt.claims)を置いて確かめる。
 begin;
-select plan(78);
+select plan(79);
 
 -- 表、スキーマ、関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -415,6 +415,11 @@ select row_eq(
   $$select display_name, introduction from public.producer_profiles where producer_id = '30000000-0000-0000-0000-000000000001'$$,
   row('見本農園'::text, '野菜を育てています。'::text),
   '生産者のページの情報が保存される'
+);
+select ok(
+  (select display_name from public.producer_profiles where producer_id = '30000000-0000-0000-0000-000000000002')
+    is distinct from '見本農園',
+  'ほかの生産者のページの情報は変わらない'
 );
 select is(public.producer_save_page(repeat('あ', 51), null), 'invalid', '長すぎる表示名は、保存しない');
 select is(public.producer_save_page(' 見本', null), 'invalid', '前後に空白のある表示名は、保存しない');

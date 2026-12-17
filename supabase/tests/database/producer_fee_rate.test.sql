@@ -1,7 +1,7 @@
 -- 生産者の一覧と詳細、アプリケーション手数料の率の変更(Issue #320)の表と関数を確かめる。
 -- ログインしている人の求めは、立場を authenticated にし、アクセストークンの中身(request.jwt.claims)を置いて確かめる。
 begin;
-select plan(38);
+select plan(39);
 
 -- 表と関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -248,6 +248,10 @@ select results_eq(
     (12.50::numeric, 0.00::numeric, 'owner@example.com'::text),
     (15.00::numeric, 12.50::numeric, 'owner@example.com'::text)$$,
   '率を変えた記録を、新しい順に、操作したオーナーのメールアドレスとともに読める(FR-279)'
+);
+select is_empty(
+  $$select * from public.producer_list_fee_rate_changes('30000000-0000-0000-0000-000000000002')$$,
+  'ほかの生産者の率を変えた記録は、入らない'
 );
 
 set local request.jwt.claims = '{"sub": "00000000-0000-0000-0000-0000000000b1", "session_id": "10000000-0000-0000-0000-0000000000b1", "role": "authenticated", "aal": "aal2"}';
