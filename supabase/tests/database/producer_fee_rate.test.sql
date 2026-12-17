@@ -1,7 +1,7 @@
 -- 生産者の一覧と詳細、アプリケーション手数料の率の変更(Issue #320)の表と関数を確かめる。
 -- ログインしている人の求めは、立場を authenticated にし、アクセストークンの中身(request.jwt.claims)を置いて確かめる。
 begin;
-select plan(37);
+select plan(38);
 
 -- 表と関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -187,6 +187,11 @@ select is(
   (select application_fee_percent from public.producers where id = '30000000-0000-0000-0000-000000000001'),
   12.50::numeric,
   '変えると、生産者の率が変わる'
+);
+select is(
+  (select application_fee_percent from public.producers where id = '30000000-0000-0000-0000-000000000002'),
+  15.00::numeric,
+  '変えても、ほかの生産者の率は変わらない'
 );
 select results_eq(
   $$select producer_id, changed_by_admin_id, previous_percent, new_percent, changed_at = now()
