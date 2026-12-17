@@ -162,6 +162,23 @@ describe("createPendingStripeAccounts", () => {
     );
   });
 
+  it("Stripe で作れても、ID を記録できなかった生産者は、作れなかったと数え、ID を空のまま残す(1時間ごとの処理が失敗を返し、監視に伝わる)", async () => {
+    const producer = await createProducer(db);
+    const gateway = fakeGateway();
+    // データベースの関数は、acct_ で始まらない ID を断る。
+    gateway.createProducerAccount.mockResolvedValue("unexpected_id");
+
+    await expect(createPendingStripeAccounts(deps(gateway))).resolves.toEqual({
+      created: 0,
+      failed: 1,
+      notificationIds: [],
+    });
+    expect(gateway.readProducerAccountStatus).not.toHaveBeenCalled();
+    expect((await stripeAccountOf(producer.producerId)).stripe_account_id).toBe(
+      null,
+    );
+  });
+
   it("役割が外れた生産者と、アカウントがある生産者には作らない", async () => {
     const removed = await createProducer(db, { removed: true });
     await createProducer(db, { stripeAccountId: "acct_existing" });
