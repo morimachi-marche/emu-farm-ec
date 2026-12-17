@@ -1,7 +1,7 @@
 -- 2段階認証の手段の追加と削除(Issue #249)の表と関数を確かめる。
 -- Supabase の認証の手段(auth.mfa_factors)とログインの状態(auth.sessions の aal と factor_id)は、行を直接作って確かめる。
 begin;
-select plan(36);
+select plan(40);
 
 -- 関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -82,7 +82,9 @@ insert into public.login_sessions (session_id, auth_user_id, second_factor_verif
   ('10000000-0000-0000-0000-0000000000d1', '00000000-0000-0000-0000-0000000000d1', null),
   ('10000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a1', now());
 insert into public.login_throttles (email_key, second_factor_failures, last_second_factor_failure_at) values
-  ('\xb1', 3, now());
+  ('\xb1', 3, now()),
+  -- 会員の数(スタッフの確かめ直し、追加、削除で変わらないことを確かめる)。
+  ('\xd1', 3, now());
 
 -- 確かめ直し(FR-251)。
 select is(
@@ -136,12 +138,36 @@ select is(
 -- 追加を終える(FR-226、FR-228)。
 update public.login_sessions set reauthenticated_at = now()
 where session_id = '10000000-0000-0000-0000-0000000000b1';
+-- オーナーも、確かめ直したところとする(スタッフの追加で変わらないことを確かめる)。
+update public.login_sessions set reauthenticated_at = now()
+where session_id = '10000000-0000-0000-0000-0000000000a1';
+-- 確かめ直したあとに始まった、ほかの画面のログインの途中(b4)。
+insert into auth.sessions (id, user_id, aal) values
+  ('10000000-0000-0000-0000-0000000000b4', '00000000-0000-0000-0000-0000000000b1', 'aal1');
+insert into public.login_sessions (session_id, auth_user_id, second_factor_verified_at) values
+  ('10000000-0000-0000-0000-0000000000b4', '00000000-0000-0000-0000-0000000000b1', null);
+select is(
+  (public.account_finish_second_factor_addition('10000000-0000-0000-0000-0000000000b4', '00000000-0000-0000-0000-0000000000b1')).status,
+  'rejected',
+  'ログインの途中の画面からは、追加を終えない'
+);
+-- この画面で追加した手段 F3(断った呼び出しのあとに足し、登録の知らせを記録するのが completed の呼び出しであることを確かめる)。
 insert into auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at) values
   ('40000000-0000-0000-0000-0000000000f3', '00000000-0000-0000-0000-0000000000b1', 'staff 3', 'totp', 'verified', now(), now());
 select is(
   (public.account_finish_second_factor_addition('10000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b1')).status,
   'completed',
   '追加を終えると、completed を返す'
+);
+select is_empty(
+  $$select 1 from public.login_sessions where session_id = '10000000-0000-0000-0000-0000000000b4'$$,
+  '追加を終えると、ほかの画面のログインの途中の記録を消す'
+);
+select ok(
+  exists (select 1 from public.login_sessions where session_id = '10000000-0000-0000-0000-0000000000b2')
+  and (select reauthenticated_at from public.login_sessions
+       where session_id = '10000000-0000-0000-0000-0000000000a1') is not null,
+  '追加を終えても、ログインを終えたほかの画面の記録と、ほかの人の確かめ直しは残る'
 );
 select is(
   (select count(*)::integer from public.sent_notifications
@@ -173,10 +199,11 @@ select is(
   'not_verified_with_remaining',
   'この画面が最後に確かめた手段は、消さない'
 );
+-- ほかの画面(b2)は F2 で確かめている。F3 を消そうとして、ほかの画面ではなく、この画面の手段で判断することを確かめる。
 update auth.sessions set factor_id = null where id = '10000000-0000-0000-0000-0000000000b1';
 select is(
   (public.account_remove_second_factor('10000000-0000-0000-0000-0000000000b1', '00000000-0000-0000-0000-0000000000b1',
-    '40000000-0000-0000-0000-0000000000f2', '\xb1')).status,
+    '40000000-0000-0000-0000-0000000000f3', '\xb1')).status,
   'not_verified_with_remaining',
   'この画面が最後に確かめた手段がないときは、消さない'
 );
@@ -297,6 +324,13 @@ select throws_ok(
   '23505',
   null,
   '同じ手段に、削除の知らせを二重に記録できない'
+);
+
+-- スタッフの確かめ直し、追加、削除は、会員のログインの途中の記録と、2段階目の数を変えない。
+select ok(
+  exists (select 1 from public.login_sessions where session_id = '10000000-0000-0000-0000-0000000000d1')
+  and (select second_factor_failures from public.login_throttles where email_key = '\xd1') = 3,
+  'ほかの人のログインの途中の記録と、2段階目の数は変わらない'
 );
 
 select * from finish();

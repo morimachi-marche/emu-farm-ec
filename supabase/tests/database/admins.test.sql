@@ -1,7 +1,7 @@
 -- 管理者の入口と、最初のオーナー(Issue #234)の表と関数を確かめる。
 -- ログインしている人の求めは、立場を authenticated にし、アクセストークンの中身(request.jwt.claims)を置いて確かめる。
 begin;
-select plan(59);
+select plan(60);
 
 -- 表と関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -316,6 +316,15 @@ select is(
   (select count(*)::integer from auth.sessions where id = '10000000-0000-0000-0000-0000000000a2'),
   0,
   'Supabase の認証のログインの状態も、終わらせる'
+);
+select is(
+  (select count(*)::integer from auth.sessions where id in (
+    '10000000-0000-0000-0000-0000000000a1',
+    '10000000-0000-0000-0000-0000000000b1',
+    '10000000-0000-0000-0000-0000000000d1'
+  )),
+  3,
+  '残るログインの状態は、Supabase の認証の記録も残る'
 );
 
 -- 管理者のパスワードの再設定(FR-149)。

@@ -2,7 +2,7 @@
 -- Supabase の認証の手段(auth.mfa_factors)とログインの状態の aal(auth.sessions)は、行を直接作って確かめる。
 -- ログインしている人の求めは、立場を authenticated にし、アクセストークンの中身(request.jwt.claims)を置いて確かめる。
 begin;
-select plan(41);
+select plan(45);
 
 -- 表と関数の権限(AUTH-039〜AUTH-041、TST-036)。
 select ok(
@@ -88,6 +88,10 @@ select is(
   'second_factor_enrollment:20000000-0000-0000-0000-0000000000a1',
   'リンクと同じ書き込みで、手段を登録するためのリンクの知らせ(IF-088)を記録する'
 );
+-- ほかの人の、手段を登録するためのリンク(新しいリンクを記録しても、使えなくならないことを確かめる)。
+insert into public.expiring_links (id, purpose, auth_user_id, token_hash, expires_at) values
+  ('20000000-0000-0000-0000-0000000000e1', 'second_factor_enrollment', '00000000-0000-0000-0000-0000000000b1',
+   '\xe1', now() + interval '1 hour');
 select is(
   public.account_record_second_factor_link(
     '10000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000a1',
@@ -99,6 +103,11 @@ select is(
   public.account_check_second_factor_link('\xa1')::text,
   '(used,)',
   '新しいリンクを記録すると、前のリンクは使えない(FR-249)'
+);
+select is(
+  (select revoked_at from public.expiring_links where id = '20000000-0000-0000-0000-0000000000e1'),
+  null,
+  '新しいリンクを記録しても、ほかの人のリンクは使えなくならない'
 );
 select is(
   public.account_check_second_factor_link('\xa2')::text,
@@ -147,6 +156,7 @@ select public.account_record_second_factor_failure('\x01') from generate_series(
 select is(public.account_second_factor_allowed('\x01'), true, '9回の間違いでは、まだ受け付ける');
 select public.account_record_second_factor_failure('\x01');
 select is(public.account_second_factor_allowed('\x01'), false, '10回続けて間違えると、受け付けない');
+select is(public.account_second_factor_allowed('\x02'), true, 'ほかのメールアドレスは、受け付ける');
 select is(
   public.account_delete_idle_login_throttles(10),
   0,
@@ -181,23 +191,26 @@ select ok(
 -- オーナーのログインの途中 a1 で、手段を登録した(Supabase の認証が手段を確かめ、ログインの状態を aal2 にした)とする。
 insert into public.login_throttles
   (email_key, second_factor_failures, last_second_factor_failure_at, reset_marker_hash, reset_marker_issued_at)
-values ('\xa0', 3, now(), '\xee', now());
+values ('\xa0', 3, now(), '\xee', now()),
+  -- ほかのメールアドレスの数(変わらないことを確かめる)。
+  ('\xb0', 3, now(), '\xef', now());
+-- オーナーの、2段階目を終えたほかの端末のログインの状態(a4)。ほかの端末が aal2 でも、この画面のログインの状態が
+-- aal2 でなければ終えないことを、下の最初の確認で確かめる。
+insert into auth.sessions (id, user_id, aal) values
+  ('10000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000000a1', 'aal2');
+insert into public.login_sessions (session_id, auth_user_id, second_factor_verified_at) values
+  ('10000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000000a1', now());
 
 select is(
   (public.account_complete_second_factor(
     '10000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000a1', '\xa0', '\xa2')).status,
   'rejected',
-  'Supabase の認証のログインの状態が aal2 でないときは、終えない'
+  'この画面の Supabase の認証のログインの状態が aal2 でないときは、ほかの端末が aal2 でも終えない'
 );
 update auth.mfa_factors set status = 'verified' where id = '40000000-0000-0000-0000-0000000000a9';
 update auth.sessions set aal = 'aal2' where id = '10000000-0000-0000-0000-0000000000a1';
 -- Supabase の認証は、コードが合うと、aal2 でないログインの状態を消す。
 delete from auth.sessions where id in ('10000000-0000-0000-0000-0000000000a2', '10000000-0000-0000-0000-0000000000a3');
--- オーナーの、2段階目を終えたほかの端末のログインの状態(a4)。
-insert into auth.sessions (id, user_id, aal) values
-  ('10000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000000a1', 'aal2');
-insert into public.login_sessions (session_id, auth_user_id, second_factor_verified_at) values
-  ('10000000-0000-0000-0000-0000000000a4', '00000000-0000-0000-0000-0000000000a1', now());
 
 select is(
   (public.account_complete_second_factor(
@@ -215,6 +228,11 @@ select ok(
      and reset_marker_hash is null and reset_marker_issued_at is null
    from public.login_throttles where email_key = '\xa0'),
   '2段階目の数を0に戻し、再設定のあとの印を使えなくする(AUTH-027、AUTH-028)'
+);
+select ok(
+  (select second_factor_failures = 3 and reset_marker_hash = '\xef'
+   from public.login_throttles where email_key = '\xb0'),
+  'ほかのメールアドレスの2段階目の数と、再設定のあとの印は変わらない'
 );
 select isnt(
   (select used_at from public.expiring_links where id = '20000000-0000-0000-0000-0000000000a2'),
@@ -281,6 +299,13 @@ select is(
    where kind = 'second_factor_registered' and second_factor_id = '40000000-0000-0000-0000-0000000000b1'),
   1,
   '登録の知らせを記録していなかった手段にも、記録する'
+);
+
+-- 登録の知らせの宛先は、会員なら会員、管理者なら管理者である(FR-228)。
+select is(
+  public.account_notification_recipient('00000000-0000-0000-0000-0000000000d1')::text,
+  '(00000000-0000-0000-0000-0000000000d2,)',
+  '会員のアカウントの知らせの宛先は、その会員である'
 );
 
 -- 2段階認証が要らない会員と、1時間を過ぎたログインの途中は、終えない。
