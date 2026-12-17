@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // 手段を登録するためのリンクを開いた画面のログイン(logInForEnrollment)の決まりを確かめる(FR-247、FR-248、AUTH-012)。
 // パスワードの確かめとリンクの確かめは、それぞれのモジュールのテストで確かめる。ここでは、それらを置き換え、
@@ -58,6 +58,10 @@ beforeEach(() => {
   mocks.logIn.mockReset();
   mocks.logOut.mockReset();
   mocks.checkEnrollmentLink.mockReset();
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
 });
 
 describe("logInForEnrollment", () => {
