@@ -6,6 +6,13 @@ import prettier from "eslint-config-prettier/flat";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    rules: {
+      // React の無害化を通さずに HTML を書き込む書き方を禁じる(XSS の対策)。
+      // CSP は、ページの骨組みを前もって作るため、ページの中に書かれたスクリプトを止められない('unsafe-inline')。
+      "react/no-danger": "error",
+    },
+  },
   // Prettier と競合するルールを無効にする。ほかの設定より後に置く。
   prettier,
   // Override default ignores of eslint-config-next.
