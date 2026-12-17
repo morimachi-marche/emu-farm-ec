@@ -18,8 +18,9 @@ for (const path of ["/", "/login", "/admin/login", "/terms"]) {
     expect(headers["x-content-type-options"]).toBe("nosniff");
     expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
 
-    // 検証の環境で確かめるまでは、Report-Only で出す(Issue #383)。
-    const policy = headers["content-security-policy-report-only"] ?? "";
+    // 止める形で出す。違反を知らせるだけの形(Report-Only)に戻っていないことも確かめる。
+    expect(headers["content-security-policy-report-only"]).toBeUndefined();
+    const policy = headers["content-security-policy"] ?? "";
     const directives = policy.split("; ");
     expect(directives).toContain("default-src 'self'");
     expect(directives).toContain("frame-ancestors 'none'");
