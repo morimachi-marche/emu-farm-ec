@@ -47,13 +47,8 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: [
-          // まず、止めずに違反をブラウザーのコンソールに出すだけの形(Report-Only)で出す。
-          // BotID(Vercel の上でだけ動く)と Stripe の部品が、この決まりの下で動くことを、検証の環境で確かめてから、
-          // Content-Security-Policy に変える(Issue #383)。枠への埋め込みは、その間も X-Frame-Options が止める。
-          {
-            key: "Content-Security-Policy-Report-Only",
-            value: contentSecurityPolicy,
-          },
+          // 検証の環境で、BotID と Stripe の部品がこの決まりの下で動くことを確かめた(Issue #383)。
+          { key: "Content-Security-Policy", value: contentSecurityPolicy },
           // HTTPS だけで開かせる。2年は、ブラウザーの事前登録の一覧(HSTS preload)が求める長さである。
           {
             key: "Strict-Transport-Security",
