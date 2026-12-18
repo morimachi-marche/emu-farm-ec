@@ -23,7 +23,7 @@ export function PasswordInput({
         onClick={() => setVisible((current) => !current)}
         aria-controls={props.id}
         aria-pressed={visible}
-        className="shrink-0 rounded border border-gray-400 px-3 text-sm"
+        className="min-h-12 shrink-0 rounded-input border border-border-strong bg-white px-3 text-card"
       >
         {visible ? "隠す" : "表示する"}
       </button>

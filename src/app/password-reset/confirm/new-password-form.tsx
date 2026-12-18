@@ -11,6 +11,8 @@ import {
   initialNewPasswordFormState,
   type NewPasswordFormState,
 } from "./state";
+import { buttonClass } from "@/components/button";
+import { INPUT_CLASS } from "@/components/field";
 
 // 新しいパスワードを決めるフォーム(SCR-027)。リンクの値を hidden に入れ、入口を呼ぶ(AUTH-017)。
 // linkStatus は、ページを開いたときのリンクの状態である。使えないリンクでは、フォームを出さない。
@@ -39,7 +41,7 @@ export function NewPasswordForm({
     case "reset":
       return (
         <Result>
-          <p className="font-semibold">パスワードを再設定しました。</p>
+          <p className="font-bold">パスワードを再設定しました。</p>
           <p>
             新しいパスワードで、ログインしてください。ほかの端末のログインは、すべて終わらせました。
           </p>
@@ -53,7 +55,7 @@ export function NewPasswordForm({
     case "used":
       return (
         <Result>
-          <p className="font-semibold">このリンクは、もう使えません。</p>
+          <p className="font-bold">このリンクは、もう使えません。</p>
           <p>
             リンクは一度だけ使えます。あとから申し込んだときは、新しいメールのリンクだけが使えます。もう一度、再設定を申し込んでください。
           </p>
@@ -63,7 +65,7 @@ export function NewPasswordForm({
     case "expired":
       return (
         <Result>
-          <p className="font-semibold">リンクの期限が過ぎています。</p>
+          <p className="font-bold">リンクの期限が過ぎています。</p>
           <p>
             リンクの期限は、申し込みから1時間です。もう一度、再設定を申し込んでください。
           </p>
@@ -73,7 +75,7 @@ export function NewPasswordForm({
     case "not_found":
       return (
         <Result>
-          <p className="font-semibold">このリンクは使えません。</p>
+          <p className="font-bold">このリンクは使えません。</p>
           <p>
             届いたメールのリンクを、もう一度開いてください。それでも使えないときは、もう一度、再設定を申し込んでください。
           </p>
@@ -89,7 +91,7 @@ export function NewPasswordForm({
           <div className="space-y-1">
             <label
               htmlFor="new-password-password"
-              className="block font-medium"
+              className="block text-card font-bold"
             >
               新しいパスワード
             </label>
@@ -104,18 +106,18 @@ export function NewPasswordForm({
                   ? "new-password-password-hint new-password-password-error"
                   : "new-password-password-hint"
               }
-              className="w-full rounded border border-gray-400 px-3 py-2"
+              className={INPUT_CLASS}
             />
             <p
               id="new-password-password-hint"
-              className="text-sm text-gray-600"
+              className="text-note text-text-muted"
             >
               {passwordMinLength}文字以上にしてください。
             </p>
             {error && (
               <p
                 id="new-password-password-error"
-                className="text-sm text-red-700"
+                className="text-note font-bold text-error"
               >
                 {error === "password_too_short"
                   ? "パスワードが短すぎます。"
@@ -126,7 +128,7 @@ export function NewPasswordForm({
           <button
             type="submit"
             disabled={pending}
-            className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+            className={buttonClass({ fullWidth: true })}
           >
             {pending ? "送信しています" : "パスワードを再設定する"}
           </button>
@@ -152,10 +154,7 @@ function LinkButton({
   children: React.ReactNode;
 }) {
   return (
-    <Link
-      href={href}
-      className="mt-3 block w-full rounded bg-gray-900 px-4 py-3 text-center font-semibold text-white"
-    >
+    <Link href={href} className={`mt-3 ${buttonClass({ fullWidth: true })}`}>
       {children}
     </Link>
   );

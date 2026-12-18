@@ -5,6 +5,8 @@ import { useActionState, useState } from "react";
 
 import { submitPasswordResetRequest } from "./actions";
 import { initialPasswordResetRequestFormState } from "./state";
+import { buttonClass } from "@/components/button";
+import { INPUT_CLASS } from "@/components/field";
 
 // パスワードの再設定の申し込みのフォーム(SCR-026)。loginPath は、戻り先のログインのページである(page.tsx)。
 // 受け付けたときは、メールアドレスが登録されているかによらず、同じ表示にする(FR-152)。
@@ -26,16 +28,16 @@ export function PasswordResetRequestForm({ loginPath }: { loginPath: string }) {
   if (state.status === "accepted") {
     return (
       <div role="status" className="mt-6 space-y-3">
-        <p className="font-semibold">再設定のメールを送りました。</p>
+        <p className="font-bold">再設定のメールを送りました。</p>
         <p>
           登録されているメールアドレスのときは、再設定のリンクが届きます。リンクを開き、新しいパスワードを決めてください。リンクの期限は、1時間です。
         </p>
-        <p className="text-sm text-gray-600">
+        <p className="text-note text-text-muted">
           メールが届かないときは、迷惑メールのフォルダを確かめてください。
         </p>
         <Link
           href={loginPath}
-          className="mt-3 block w-full rounded bg-gray-900 px-4 py-3 text-center font-semibold text-white"
+          className={`mt-3 ${buttonClass({ fullWidth: true })}`}
         >
           ログインのページへ
         </Link>
@@ -50,7 +52,7 @@ export function PasswordResetRequestForm({ loginPath }: { loginPath: string }) {
       {state.status === "rejected" && (
         <p
           role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+          className="rounded-input border border-error bg-error-surface p-3 text-error"
         >
           送信を受け付けられませんでした。時間をおいて、もう一度お試しください。
         </p>
@@ -61,7 +63,10 @@ export function PasswordResetRequestForm({ loginPath }: { loginPath: string }) {
       </p>
 
       <div className="space-y-1">
-        <label htmlFor="password-reset-email" className="block font-medium">
+        <label
+          htmlFor="password-reset-email"
+          className="block text-card font-bold"
+        >
           メールアドレス
         </label>
         <input
@@ -77,10 +82,13 @@ export function PasswordResetRequestForm({ loginPath }: { loginPath: string }) {
           aria-describedby={
             emailError ? "password-reset-email-error" : undefined
           }
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         />
         {emailError && (
-          <p id="password-reset-email-error" className="text-sm text-red-700">
+          <p
+            id="password-reset-email-error"
+            className="text-note font-bold text-error"
+          >
             メールアドレスの形が正しくありません。
           </p>
         )}
@@ -89,13 +97,16 @@ export function PasswordResetRequestForm({ loginPath }: { loginPath: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {pending ? "送信しています" : "再設定のメールを送る"}
       </button>
 
       <p className="text-center">
-        <Link href={loginPath} className="text-blue-700 underline">
+        <Link
+          href={loginPath}
+          className="text-brand underline hover:text-brand-dark"
+        >
           ログインのページへ戻る
         </Link>
       </p>

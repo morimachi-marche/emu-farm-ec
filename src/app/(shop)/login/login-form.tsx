@@ -8,6 +8,8 @@ import { PasswordInput } from "@/components/password-input";
 
 import { submitLogin } from "./actions";
 import { initialLoginFormState, type LoginFormState } from "./state";
+import { buttonClass } from "@/components/button";
+import { INPUT_CLASS } from "@/components/field";
 
 // ログインのフォーム(SCR-024)。ログインできたときは、入口が返した移り先へ、ページを読み込み直して移る(Issue #284)。
 // メールアドレスかパスワードが違うときと、ログインを受け付けないアカウントのときは、同じ表示にする(AUTH-012)。
@@ -34,7 +36,7 @@ export function LoginForm({ next }: { next: string }) {
       {message && (
         <p
           role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+          className="rounded-input border border-error bg-error-surface p-3 text-error"
         >
           {message}
         </p>
@@ -43,7 +45,7 @@ export function LoginForm({ next }: { next: string }) {
       <input type="hidden" name="next" value={next} />
 
       <div className="space-y-1">
-        <label htmlFor="login-email" className="block font-medium">
+        <label htmlFor="login-email" className="block text-card font-bold">
           メールアドレス
         </label>
         <input
@@ -55,12 +57,12 @@ export function LoginForm({ next }: { next: string }) {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         />
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="login-password" className="block font-medium">
+        <label htmlFor="login-password" className="block text-card font-bold">
           パスワード
         </label>
         <PasswordInput
@@ -68,26 +70,32 @@ export function LoginForm({ next }: { next: string }) {
           name="password"
           autoComplete="current-password"
           required
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         />
       </div>
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {pending ? "送信しています" : "ログインする"}
       </button>
 
       <p className="text-center">
-        <Link href="/password-reset" className="text-blue-700 underline">
+        <Link
+          href="/password-reset"
+          className="text-brand underline hover:text-brand-dark"
+        >
           パスワードを忘れたとき
         </Link>
       </p>
 
       <p className="text-center">
-        <Link href="/signup" className="text-blue-700 underline">
+        <Link
+          href="/signup"
+          className="text-brand underline hover:text-brand-dark"
+        >
           会員の登録はこちら
         </Link>
       </p>

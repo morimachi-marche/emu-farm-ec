@@ -281,8 +281,8 @@ test("ページの下に、規約へのリンクがある(SCR-013〜SCR-015)", a
   page,
 }) => {
   await page.goto("/");
-  const footer = page.getByRole("navigation", { name: "規約" });
-  await footer.getByRole("link", { name: "利用規約(生産者向け)" }).click();
+  const footer = page.getByRole("navigation", { name: "このサイトについて" });
+  await footer.getByRole("link", { name: "利用規約(森びと向け)" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "利用規約(生産者向け)" }),
   ).toBeVisible();

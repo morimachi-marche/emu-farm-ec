@@ -10,6 +10,8 @@ import {
   initialEnrollmentFinishFormState,
   initialEnrollmentStartFormState,
 } from "./state";
+import { buttonClass } from "@/components/button";
+import { INPUT_CLASS } from "@/components/field";
 
 // 最初の手段の登録(SCR-028、FR-247)。認証アプリの入れ方、QR コードの読み方、QR コードを読めないときに
 // 手で入れる文字を示す(SCR-004)。QR コードは、「登録を始める」を押したときに作る(AUTH-017)。
@@ -46,7 +48,7 @@ export function EnrollmentPanel({ linkToken }: { linkToken: string }) {
       {message && (
         <p
           role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+          className="rounded-input border border-error bg-error-surface p-3 text-error"
         >
           {message}
         </p>
@@ -55,7 +57,7 @@ export function EnrollmentPanel({ linkToken }: { linkToken: string }) {
       <button
         type="submit"
         disabled={starting}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {starting ? "準備しています" : "登録を始める"}
       </button>
@@ -96,7 +98,7 @@ function EnrollmentFinishForm({
           QR
           コードを読み取れないときは、認証アプリで「キーを入力」などを選び、次の文字を入れてください。
         </p>
-        <code className="block rounded bg-gray-100 p-3 break-all">
+        <code className="block rounded-input bg-surface-muted p-3 break-all">
           {secret}
         </code>
       </div>
@@ -104,7 +106,7 @@ function EnrollmentFinishForm({
       {message && (
         <p
           role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+          className="rounded-input border border-error bg-error-surface p-3 text-error"
         >
           {message}
         </p>
@@ -114,7 +116,7 @@ function EnrollmentFinishForm({
       <input type="hidden" name="factorId" value={factorId} />
 
       <div className="space-y-1">
-        <label htmlFor="enrollment-code" className="block font-medium">
+        <label htmlFor="enrollment-code" className="block text-card font-bold">
           認証アプリに表示された6桁のコード
         </label>
         <input
@@ -124,14 +126,14 @@ function EnrollmentFinishForm({
           inputMode="numeric"
           autoComplete="one-time-code"
           required
-          className="w-full rounded border border-gray-400 px-3 py-2 tracking-widest"
+          className={`${INPUT_CLASS} tracking-widest`}
         />
       </div>
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {pending ? "確認しています" : "登録する"}
       </button>
