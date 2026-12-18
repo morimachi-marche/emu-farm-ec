@@ -19,7 +19,7 @@ export default function EditAddressPage({
 }: PageProps<"/account/addresses/[id]">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">送り先を更新する</h1>
+      <h1 className="font-heading text-title">送り先を更新する</h1>
       <Suspense>
         <EditAddress params={params} />
       </Suspense>
@@ -40,7 +40,10 @@ async function EditAddress({
       <div className="mt-6 space-y-3">
         <p role="alert">{ADDRESS_RESULTS.not_found}</p>
         <p>
-          <Link href={ADDRESSES_PATH} className="text-blue-700 underline">
+          <Link
+            href={ADDRESSES_PATH}
+            className="text-brand underline hover:text-brand-dark"
+          >
             送り先の一覧に戻る
           </Link>
         </p>

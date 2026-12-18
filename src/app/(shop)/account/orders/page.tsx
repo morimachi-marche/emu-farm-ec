@@ -7,6 +7,7 @@ import { isActiveProducerMember } from "@/modules/producer";
 
 import { AccountNav } from "../account-nav";
 import { submitLogout } from "../actions";
+import { buttonClass } from "@/components/button";
 
 export const metadata: Metadata = {
   title: "注文の履歴",
@@ -22,7 +23,7 @@ const path = "/account/orders";
 export default function OrdersPage() {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">注文の履歴</h1>
+      <h1 className="font-heading text-title">注文の履歴</h1>
       <AccountNav current={path} />
       {/* ログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
@@ -41,9 +42,9 @@ async function Orders() {
         <p className="mt-6">
           <Link
             href="/producer"
-            className="font-semibold text-blue-700 underline"
+            className="font-bold text-brand underline hover:text-brand-dark"
           >
-            生産者の画面へ
+            森びとの画面へ
           </Link>
         </p>
       )}
@@ -51,7 +52,7 @@ async function Orders() {
       <form action={submitLogout} className="mt-10">
         <button
           type="submit"
-          className="w-full rounded border border-gray-400 px-4 py-3 font-semibold"
+          className={buttonClass({ variant: "outline", fullWidth: true })}
         >
           ログアウトする
         </button>

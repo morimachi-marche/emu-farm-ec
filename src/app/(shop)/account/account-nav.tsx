@@ -16,14 +16,14 @@ export function AccountNav({
     <nav aria-label="アカウント" className="mt-4 flex gap-4">
       {LINKS.map((link) =>
         link.href === current ? (
-          <span key={link.href} aria-current="page" className="font-semibold">
+          <span key={link.href} aria-current="page" className="font-bold">
             {link.label}
           </span>
         ) : (
           <Link
             key={link.href}
             href={link.href}
-            className="text-blue-700 underline"
+            className="text-brand underline hover:text-brand-dark"
           >
             {link.label}
           </Link>

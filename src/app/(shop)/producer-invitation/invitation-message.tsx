@@ -10,7 +10,7 @@ export function InvitationMessage({
   const [title, body] = messages[status];
   return (
     <div role="status" className="mt-6 space-y-3">
-      <p className="font-semibold">{title}</p>
+      <p className="font-bold">{title}</p>
       <p>{body}</p>
     </div>
   );
@@ -27,7 +27,7 @@ const messages = {
   ],
   used: [
     "この招待は、すでに受けられています。",
-    "リンクは一度だけ使えます。生産者として登録したアカウントで、ログインしてください。",
+    "リンクは一度だけ使えます。森びととして登録したアカウントで、ログインしてください。",
   ],
   cancelled: [
     "この招待は取り消されました。",
@@ -35,7 +35,7 @@ const messages = {
   ],
   refused: [
     "この招待は受けられません。",
-    "このメールアドレスは、管理者のアカウントか、すでに生産者として登録したアカウントに使われています。",
+    "このメールアドレスは、管理者のアカウントか、すでに森びととして登録したアカウントに使われています。",
   ],
   not_found: [
     "このリンクは使えません。",

@@ -43,7 +43,7 @@ test("Stripe のアカウントがまだない生産者は、注文の履歴か�
 
   // 注文の履歴に、生産者の画面へのリンクがある(FR-148)。
   await page.goto("/account/orders");
-  await page.getByRole("link", { name: "生産者の画面へ" }).click();
+  await page.getByRole("link", { name: "森びとの画面へ" }).click();
   await expect(page).toHaveURL(/\/producer$/);
   await expect(
     page.getByRole("heading", { level: 1, name: "生産者の画面" }),
@@ -211,7 +211,7 @@ test("ログインしていない人は、生産者の画面を開くとログ�
   await expect(
     page.getByRole("heading", { level: 1, name: "注文の履歴" }),
   ).toBeVisible();
-  await expect(page.getByRole("link", { name: "生産者の画面へ" })).toHaveCount(
+  await expect(page.getByRole("link", { name: "森びとの画面へ" })).toHaveCount(
     0,
   );
 });

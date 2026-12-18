@@ -191,13 +191,13 @@ test("会員が招待に同意すると生産者になり、Stripe のアカウ�
 
   // 生産者向けの利用規約に同意しないと、登録しない(FR-002)。
   const submit = page.getByRole("button", {
-    name: "同意して、生産者として登録する",
+    name: "同意して、森びととして登録する",
   });
   await submit.click();
   await expect(page.getByText("利用規約に同意してください。")).toBeVisible();
 
   await page
-    .getByRole("checkbox", { name: "利用規約(生産者向け)に同意する" })
+    .getByRole("checkbox", { name: "利用規約(森びと向け)に同意する" })
     .check();
   await submit.click();
   await expect(page).toHaveURL(/\/producer-invitation\/done$/);
@@ -217,7 +217,7 @@ test("会員が招待に同意すると生産者になり、Stripe のアカウ�
   await page.goto("/account/withdraw");
   await expect(
     page.getByText(
-      "生産者として登録しているアカウントは、今は退会できません。",
+      "森びととして登録しているアカウントは、今は退会できません。",
     ),
   ).toBeVisible();
   await expect(page.getByRole("button", { name: "退会する" })).toHaveCount(0);
@@ -232,11 +232,11 @@ test("会員でない人は、パスワードを決め、規約に同意する�
   await expect(page.getByText(email)).toBeVisible();
 
   const submit = page.getByRole("button", {
-    name: "同意して、生産者として登録する",
+    name: "同意して、森びととして登録する",
   });
   await page.getByLabel("パスワード", { exact: true }).fill(password);
   await page
-    .getByRole("checkbox", { name: "利用規約(生産者向け)に同意する" })
+    .getByRole("checkbox", { name: "利用規約(森びと向け)に同意する" })
     .check();
   // 購入者向けの利用規約とプライバシーポリシーに同意しないと、アカウントを作らない(FR-212)。
   await submit.click();
@@ -268,7 +268,7 @@ test("期限の過ぎたリンクのページから、新しいリンクを送�
   await page.goto(await createInvitation(uniqueEmail(), { expired: true }));
   await expect(page.getByText("リンクの期限が過ぎています。")).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "同意して、生産者として登録する" }),
+    page.getByRole("button", { name: "同意して、森びととして登録する" }),
   ).toHaveCount(0);
 
   await page.getByRole("button", { name: "新しいリンクを送る" }).click();
