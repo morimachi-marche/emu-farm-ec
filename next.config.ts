@@ -29,6 +29,10 @@ const contentSecurityPolicy = [
 const nextConfig: NextConfig = {
   // next dev が AGENTS.md に追記するのを止める(作業の手引きは、このリポジトリで書く)
   agentRules: false,
+  experimental: {
+    // next dev が AGENTS.md に、Next.js の更新の案内の節を足すのを止める(既定では足す)
+    agentUpgrade: false,
+  },
   // データの読み取りは、リクエストのたびに動かす。使い回すのは、"use cache" と書いたところだけにする
   // (基本設計書の OPS-001)。Next.js の公式の文書のとおり、2つを一緒に設定する
   cacheComponents: true,
