@@ -121,8 +121,10 @@ test("2つ保存し、1つを更新し、いつもの送り先を替え、1つ�
     .getByRole("button", { name: "いつもの送り先にする" })
     .click();
   await expect(page.getByText("いつもの送り先にしました。")).toBeVisible();
-  await expect(page.getByRole("listitem").first()).toContainText("実家(母)");
-  await expectDefault(page.getByRole("listitem").first(), true);
+  // 一覧はページの本文の中で数える。ページの下の枠のリンクも、一覧の項目である。
+  const addresses = page.getByRole("main").getByRole("listitem");
+  await expect(addresses.first()).toContainText("実家(母)");
+  await expectDefault(addresses.first(), true);
   await expectDefault(page.getByRole("listitem", { name: /自宅/ }), false);
 
   // 消す。
@@ -131,7 +133,7 @@ test("2つ保存し、1つを更新し、いつもの送り先を替え、1つ�
     .getByRole("button", { name: "消す" })
     .click();
   await expect(page.getByText("送り先を消しました。")).toBeVisible();
-  await expect(page.getByRole("listitem")).toHaveCount(1);
+  await expect(addresses).toHaveCount(1);
 });
 
 test("入力に誤りがあると、項目ごとに示し、入れた値を残す", async ({ page }) => {
