@@ -9,12 +9,12 @@ export const metadata: Metadata = {
 export default function WithdrawDonePage() {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">退会しました</h1>
+      <h1 className="font-heading text-title">退会しました</h1>
       <p className="mt-6">
         ご利用ありがとうございました。進んでいる注文は、注文の確認のメールにあるリンクから、注文の画面を開けます。
       </p>
       <p className="mt-6 text-center">
-        <Link href="/" className="text-blue-700 underline">
+        <Link href="/" className="text-brand underline hover:text-brand-dark">
           トップページへ
         </Link>
       </p>

@@ -18,7 +18,7 @@ const path = `${ADDRESSES_PATH}/new`;
 export default function NewAddressPage() {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">送り先を追加する</h1>
+      <h1 className="font-heading text-title">送り先を追加する</h1>
       <Suspense>
         <NewAddress />
       </Suspense>

@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import { submitReissue } from "./actions";
 import { InvitationMessage } from "./invitation-message";
 import { initialReissueFormState } from "./state";
+import { buttonClass } from "@/components/button";
 
 // 期限の過ぎたリンクのページの、新しいリンクを送らせるフォーム(SCR-032。FR-229)。
 // メールアドレスは入れさせず、リンクの値を hidden に入れて送る。新しいリンクは、招待されたメールアドレスにだけ届く。
@@ -18,11 +19,11 @@ export function ReissueForm({ token }: { token: string }) {
     case "sent":
       return (
         <div role="status" className="mt-6 space-y-3">
-          <p className="font-semibold">新しいリンクのメールを送りました。</p>
+          <p className="font-bold">新しいリンクのメールを送りました。</p>
           <p>
             招待されたメールアドレスに届いたメールのリンクを開いてください。リンクの期限は、リンクが作られてから1時間です。
           </p>
-          <p className="text-sm text-gray-600">
+          <p className="text-note text-text-muted">
             メールが届かないときは、迷惑メールのフォルダを確かめてください。
           </p>
         </div>
@@ -30,7 +31,7 @@ export function ReissueForm({ token }: { token: string }) {
     case "usable":
       return (
         <div role="status" className="mt-6 space-y-3">
-          <p className="font-semibold">このリンクは、まだ使えます。</p>
+          <p className="font-bold">このリンクは、まだ使えます。</p>
           <p>このページを開き直してください。</p>
         </div>
       );
@@ -50,7 +51,7 @@ export function ReissueForm({ token }: { token: string }) {
             {state.status === "rejected" && (
               <p
                 role="alert"
-                className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+                className="rounded-input border border-error bg-error-surface p-3 text-error"
               >
                 送信を受け付けられませんでした。時間をおいて、もう一度お試しください。
               </p>
@@ -58,7 +59,7 @@ export function ReissueForm({ token }: { token: string }) {
             <button
               type="submit"
               disabled={pending}
-              className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+              className={buttonClass({ fullWidth: true })}
             >
               {pending ? "送信しています" : "新しいリンクを送る"}
             </button>

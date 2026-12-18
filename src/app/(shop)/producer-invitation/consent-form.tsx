@@ -8,6 +8,8 @@ import { PasswordInput } from "@/components/password-input";
 import { submitConsent } from "./actions";
 import { InvitationMessage } from "./invitation-message";
 import { type ConsentFormError, initialConsentFormState } from "./state";
+import { buttonClass } from "@/components/button";
+import { INPUT_CLASS } from "@/components/field";
 
 // 招待への同意のフォーム(SCR-032。FR-002、FR-003、FR-212、FR-255)。リンクの値を hidden に入れ、入口を呼ぶ(AUTH-017)。
 // hasMember は、ページを開いたときに、招待されたメールアドレスの会員がいたかである。いないときだけ、パスワードを決める欄と、
@@ -56,16 +58,16 @@ export function ConsentForm({
 
       <div className="space-y-2">
         <p>
-          <span className="font-semibold">{email}</span>{" "}
-          に、生産者としての登録の招待が届いています。
+          <span className="font-bold">{email}</span>{" "}
+          に、森びととしての登録の招待が届いています。
         </p>
         {hasMember ? (
           <p>
-            同意すると、このメールアドレスの会員のアカウントで、生産者として登録します。登録すると、このアカウントのログインはすべて終わります。次のログインで、2段階認証の設定を求めます。
+            同意すると、このメールアドレスの会員のアカウントで、森びととして登録します。登録すると、このアカウントのログインはすべて終わります。次のログインで、2段階認証の設定を求めます。
           </p>
         ) : (
           <p>
-            パスワードを決めて同意すると、このメールアドレスで会員のアカウントを作り、生産者として登録します。同じアカウントで、買い物もできます。ログインのときに、2段階認証の設定を求めます。
+            パスワードを決めて同意すると、このメールアドレスで会員のアカウントを作り、森びととして登録します。同じアカウントで、買い物もできます。ログインのときに、2段階認証の設定を求めます。
           </p>
         )}
       </div>
@@ -74,7 +76,7 @@ export function ConsentForm({
         <div className="space-y-1">
           <label
             htmlFor="producer-consent-password"
-            className="block font-medium"
+            className="block text-card font-bold"
           >
             パスワード
           </label>
@@ -91,18 +93,18 @@ export function ConsentForm({
                 ? "producer-consent-password-hint producer-consent-password-error"
                 : "producer-consent-password-hint"
             }
-            className="w-full rounded border border-gray-400 px-3 py-2"
+            className={INPUT_CLASS}
           />
           <p
             id="producer-consent-password-hint"
-            className="text-sm text-gray-600"
+            className="text-note text-text-muted"
           >
             {passwordMinLength}文字以上にしてください。
           </p>
           {passwordErrors.length > 0 && (
             <p
               id="producer-consent-password-error"
-              className="text-sm text-red-700"
+              className="text-note font-bold text-error"
             >
               {passwordErrors.map((error) => errorMessage(error)).join("")}
             </p>
@@ -124,13 +126,13 @@ export function ConsentForm({
               aria-describedby={
                 termsError ? "producer-consent-terms-error" : undefined
               }
-              className="mt-1 size-4"
+              className="mt-1 size-5 shrink-0 accent-brand"
             />
             <label htmlFor="producer-consent-agreedToBuyerTerms">
               <Link
                 href="/terms"
                 target="_blank"
-                className="text-blue-700 underline"
+                className="text-brand underline hover:text-brand-dark"
               >
                 利用規約(購入者向け)
               </Link>
@@ -138,7 +140,7 @@ export function ConsentForm({
               <Link
                 href="/privacy"
                 target="_blank"
-                className="text-blue-700 underline"
+                className="text-brand underline hover:text-brand-dark"
               >
                 プライバシーポリシー
               </Link>
@@ -158,21 +160,24 @@ export function ConsentForm({
             aria-describedby={
               termsError ? "producer-consent-terms-error" : undefined
             }
-            className="mt-1 size-4"
+            className="mt-1 size-5 shrink-0 accent-brand"
           />
           <label htmlFor="producer-consent-agreedToProducerTerms">
             <Link
               href="/producer-terms"
               target="_blank"
-              className="text-blue-700 underline"
+              className="text-brand underline hover:text-brand-dark"
             >
-              利用規約(生産者向け)
+              利用規約(森びと向け)
             </Link>
             に同意する
           </label>
         </div>
         {termsError && (
-          <p id="producer-consent-terms-error" className="text-sm text-red-700">
+          <p
+            id="producer-consent-terms-error"
+            className="text-note font-bold text-error"
+          >
             {errorMessage("terms_not_agreed")}
           </p>
         )}
@@ -181,9 +186,9 @@ export function ConsentForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
-        {pending ? "送信しています" : "同意して、生産者として登録する"}
+        {pending ? "送信しています" : "同意して、森びととして登録する"}
       </button>
     </form>
   );

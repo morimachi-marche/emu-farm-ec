@@ -11,6 +11,8 @@ import type {
 
 import { saveAddress } from "./actions";
 import { ADDRESSES_PATH, initialAddressFormState } from "./state";
+import { buttonClass } from "@/components/button";
+import { INPUT_CLASS } from "@/components/field";
 
 // 送り先の住所の保存と更新のフォーム(SCR-030)。
 // 入力は、状態(useState)で持つ。誤りを返したときに、入れた値を消さないためである。
@@ -58,7 +60,7 @@ export function AddressForm({
       {state.status === "limit_reached" && (
         <p
           role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+          className="rounded-input border border-error bg-error-surface p-3 text-error"
         >
           保存できるのは20件までです。使わない送り先を消してから、保存してください。
         </p>
@@ -66,7 +68,7 @@ export function AddressForm({
       {state.status === "not_found" && (
         <p
           role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+          className="rounded-input border border-error bg-error-surface p-3 text-error"
         >
           この送り先は見つかりません。ほかの画面で消された可能性があります。
         </p>
@@ -97,7 +99,7 @@ export function AddressForm({
       <div className="space-y-1">
         <label
           htmlFor={`${idPrefix}-prefectureCode`}
-          className="block font-medium"
+          className="block text-card font-bold"
         >
           都道府県
         </label>
@@ -114,7 +116,7 @@ export function AddressForm({
               ? `${idPrefix}-prefectureCode-error`
               : undefined
           }
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         >
           <option value="">選んでください</option>
           {limits.prefectures.map((name, index) => (
@@ -126,7 +128,7 @@ export function AddressForm({
         {errors.prefectureCode && (
           <p
             id={`${idPrefix}-prefectureCode-error`}
-            className="text-sm text-red-700"
+            className="text-note font-bold text-error"
           >
             {errorMessage(errors.prefectureCode)}
           </p>
@@ -173,7 +175,7 @@ export function AddressForm({
           type="checkbox"
           checked={values.makeDefault}
           onChange={(event) => update("makeDefault", event.target.checked)}
-          className="size-4"
+          className="size-5 accent-brand"
         />
         <label htmlFor={`${idPrefix}-makeDefault`}>いつもの送り先にする</label>
       </div>
@@ -181,12 +183,15 @@ export function AddressForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {pending ? "保存しています" : submitLabel}
       </button>
       <p>
-        <Link href={ADDRESSES_PATH} className="text-blue-700 underline">
+        <Link
+          href={ADDRESSES_PATH}
+          className="text-brand underline hover:text-brand-dark"
+        >
           送り先の一覧に戻る
         </Link>
       </p>
@@ -228,7 +233,7 @@ function TextField({
     .join(" ");
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="block text-card font-bold">
         {label}
       </label>
       <input
@@ -243,15 +248,15 @@ function TextField({
         onChange={(event) => onChange(field, event.target.value)}
         aria-invalid={error !== undefined}
         aria-describedby={describedBy || undefined}
-        className="w-full rounded border border-gray-400 px-3 py-2"
+        className={INPUT_CLASS}
       />
       {hint && (
-        <p id={`${id}-hint`} className="text-sm text-gray-600">
+        <p id={`${id}-hint`} className="text-note text-text-muted">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="text-sm text-red-700">
+        <p id={`${id}-error`} className="text-note font-bold text-error">
           {errorMessage(error)}
         </p>
       )}

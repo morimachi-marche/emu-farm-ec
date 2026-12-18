@@ -6,6 +6,8 @@ import { PasswordInput } from "@/components/password-input";
 
 import { submitWithdrawal } from "./actions";
 import { initialWithdrawalFormState, type WithdrawalFormState } from "./state";
+import { INPUT_CLASS } from "@/components/field";
+import { buttonClass } from "@/components/button";
 
 // 退会のフォーム(SCR-031)。退会の前に、パスワードを入れ直してもらう(AUTH-045)。
 // 退会できたときは、入口が完了のページへ移す。パスワードは、送るたびに空に戻す。
@@ -21,14 +23,17 @@ export function WithdrawForm() {
       {message && (
         <p
           role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+          className="rounded-input border border-error bg-error-surface p-3 text-error"
         >
           {message}
         </p>
       )}
 
       <div className="space-y-1">
-        <label htmlFor="withdraw-password" className="block font-medium">
+        <label
+          htmlFor="withdraw-password"
+          className="block text-card font-bold"
+        >
           パスワード
         </label>
         <PasswordInput
@@ -36,14 +41,14 @@ export function WithdrawForm() {
           name="password"
           autoComplete="current-password"
           required
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         />
       </div>
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-red-700 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ variant: "danger", fullWidth: true })}
       >
         {pending ? "送信しています" : "退会する"}
       </button>
@@ -64,6 +69,6 @@ function alertMessage(state: WithdrawalFormState): string | null {
     case "rate_limited":
       return "送信を受け付けられませんでした。時間をおいて、もう一度お試しください。";
     case "not_allowed":
-      return "生産者として登録しているアカウントは、今は退会できません。";
+      return "森びととして登録しているアカウントは、今は退会できません。";
   }
 }

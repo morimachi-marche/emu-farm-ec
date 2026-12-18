@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export default function WithdrawPage() {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">退会</h1>
+      <h1 className="font-heading text-title">退会</h1>
       <AccountNav current={WITHDRAWAL_PATH} />
       {/* ログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
@@ -32,10 +32,10 @@ async function Withdraw() {
   if (await isActiveProducerMember(member)) {
     return (
       <div role="status" className="mt-6 space-y-3">
-        <p className="font-semibold">
-          生産者として登録しているアカウントは、今は退会できません。
+        <p className="font-bold">
+          森びととして登録しているアカウントは、今は退会できません。
         </p>
-        <p>生産者の退会の手続きは、準備中です。</p>
+        <p>森びとの退会の手続きは、準備中です。</p>
       </div>
     );
   }

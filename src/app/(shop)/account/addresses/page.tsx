@@ -25,7 +25,7 @@ export default function AddressesPage({
 }: PageProps<"/account/addresses">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">送り先の住所</h1>
+      <h1 className="font-heading text-title">送り先の住所</h1>
       <AccountNav current={ADDRESSES_PATH} />
       {/* ログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
@@ -51,7 +51,7 @@ async function Addresses({
       {message && (
         <p
           role="status"
-          className="mt-6 rounded border border-gray-300 bg-gray-50 p-3"
+          className="mt-6 rounded-input border border-brand bg-brand-surface p-3"
         >
           {message}
         </p>
@@ -69,13 +69,13 @@ async function Addresses({
         <p className="mt-6">
           <Link
             href={`${ADDRESSES_PATH}/new`}
-            className="text-blue-700 underline"
+            className="text-brand underline hover:text-brand-dark"
           >
             送り先を追加する
           </Link>
         </p>
       ) : (
-        <p className="mt-6 text-sm text-gray-600">
+        <p className="mt-6 text-note text-text-muted">
           保存できるのは{MEMBER_ADDRESS_LIMIT}
           件までです。追加するときは、使わない送り先を消してください。
         </p>
@@ -89,17 +89,17 @@ function AddressItem({ address }: { address: MemberAddress }) {
   return (
     <li
       aria-labelledby={headingId}
-      className="rounded border border-gray-300 p-4"
+      className="rounded-card border border-border p-4"
     >
-      <p id={headingId} className="font-semibold">
+      <p id={headingId} className="font-bold">
         {address.recipientName}
         {address.isDefault && (
-          <span className="ml-2 rounded bg-gray-900 px-2 py-0.5 text-xs text-white">
+          <span className="ml-2 inline-flex rounded-full bg-brand px-3 py-0.5 text-note font-bold text-white">
             いつもの送り先
           </span>
         )}
       </p>
-      <p className="mt-1 text-sm">
+      <p className="mt-1 text-note">
         〒{address.postalCode.slice(0, 3)}-{address.postalCode.slice(3)}
         <br />
         {PREFECTURES[address.prefectureCode - 1]}
@@ -116,21 +116,24 @@ function AddressItem({ address }: { address: MemberAddress }) {
       <div className="mt-3 flex flex-wrap gap-3">
         <Link
           href={`${ADDRESSES_PATH}/${address.id}`}
-          className="text-blue-700 underline"
+          className="inline-flex min-h-11 items-center text-brand underline hover:text-brand-dark"
         >
           更新する
         </Link>
         {!address.isDefault && (
           <form action={setDefaultAddress}>
             <input type="hidden" name="addressId" value={address.id} />
-            <button type="submit" className="text-blue-700 underline">
+            <button
+              type="submit"
+              className="min-h-11 text-brand underline hover:text-brand-dark"
+            >
               いつもの送り先にする
             </button>
           </form>
         )}
         <form action={deleteAddress}>
           <input type="hidden" name="addressId" value={address.id} />
-          <button type="submit" className="text-red-700 underline">
+          <button type="submit" className="min-h-11 text-error underline">
             消す
           </button>
         </form>
