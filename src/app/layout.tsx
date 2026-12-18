@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notoSansJp, zenMaruGothic } from "./fonts";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,7 +13,10 @@ export const metadata: Metadata = {
 // ページの下の、規約のリンク(SCR-013〜SCR-015)は、どのページからも開けるよう、ここに置く。
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ja" className="h-full antialiased">
+    <html
+      lang="ja"
+      className={`${notoSansJp.variable} ${zenMaruGothic.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col">
         {children}
         <footer className="border-t border-gray-200">

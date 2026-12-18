@@ -1,1 +1,124 @@
 @import "tailwindcss";
+
+/*
+ * 森町マルシェ 見た目の決まり(デザイントークン)。Tailwind CSS の設定の正本。
+ * 値は、2026-12-18 に確定した案(Issue #371)の決まりから写した。ここにない値は使わない。足りない値が出たら、決まりに足してから使う。
+ * 既定の色、文字の大きさ、角の丸みを消す3行(--color-*: initial、--text-*: initial、--radius-*: initial)は、
+ * 今ある画面を決まりに置き換える作業(3-13)の最後に入れる。それまでは、既定のクラスと決まりのクラスが両方使える。
+ */
+
+@theme {
+  /* ---- 色 ---------------------------------------------------------- */
+  /* 主な色(若葉の緑)。緑は狭く使う。広い面には塗らない */
+  --color-brand-light: #8bc34b; /* 明るい緑: ロゴ、選んだタブの下線、札だけ。上の文字は --color-text */
+  --color-brand: #3f7a1d; /* 濃い緑: 主なボタン、リンク、枠のボタン、小さい見出し。上の文字は白 */
+  --color-brand-dark: #2c5a12; /* いちばん濃い緑: 押したとき、触れたとき */
+  --color-brand-surface: #f3f8ec; /* うすい面: 帯、板、今いる場所 */
+
+  /* 購入だけの色(柿色)。購入のボタンだけ。1つの画面に1つの操作まで */
+  --color-buy: #c4410f; /* 上の文字は白(コントラスト比 5.1) */
+  --color-buy-dark: #a3360c; /* 押したとき */
+
+  /* 意味を伝える色。飾りには使わない。色だけで伝えず、文字かアイコンを必ず添える */
+  --color-error: #c62828; /* 誤りの文字と枠、消す操作 */
+  --color-error-surface: #fdecec; /* 誤りの帯 */
+  --color-warning: #8a6d00; /* 注意の枠とアイコン */
+  --color-warning-surface: #fff8dc; /* 注意の帯 */
+  --color-info: #1565c0; /* 案内の印、フォーカスの枠 */
+  --color-info-surface: #e8f1fc; /* 案内の帯 */
+
+  /* 文字、線、地 */
+  --color-text: #262626; /* 本文、見出し、価格 */
+  --color-text-muted: #666666; /* 補足の文字: 日付、送料、説明 */
+  --color-border-strong: #8a8a8a; /* 入力欄の枠 */
+  --color-border: #dfe6d5; /* カードの枠、区切り */
+  --color-surface-muted: #f2f2f2; /* 検索の欄、控えめな札 */
+  --color-photo: #ecece7; /* 写真がないときの写真の場所 */
+  --color-photo-round: #dee9ce; /* 丸い写真がないときの仮の色 */
+  --color-disabled: #e8e8e8; /* 使えないときのボタンの地(文字は --color-text-muted)、「販売停止中」の札の地 */
+  --color-bg: #ffffff; /* 地。画面のいちばん広い色 */
+  --color-white: #ffffff;
+  --color-star: #ffd43b; /* 評価の星の塗り(MVP のあと) */
+  --color-star-line: #b07a00; /* 評価の星の線(MVP のあと) */
+  --color-transparent: transparent;
+  --color-current: currentColor;
+
+  /* ---- 文字 -------------------------------------------------------- */
+  /* 見出しは Zen Maru Gothic、本文は Noto Sans JP。書体のファイルは next/font で読み込み(src/app/fonts.ts)、下の @theme inline でつなぐ */
+  --font-*: initial;
+
+  /* この7段階だけを使う。いちばん小さい文字は 13px で実装し、Issue #370 の PR で画面を見て Kaz が判断する */
+  --text-display: 28px;
+  --text-display--line-height: 1.4; /* トップページの言葉 */
+  --text-title: 24px;
+  --text-title--line-height: 1.4; /* 画面の題名 */
+  --text-heading: 20px;
+  --text-heading--line-height: 1.4; /* 見出し */
+  --text-price: 17px;
+  --text-price--line-height: 1.5; /* 価格、カードの名前 */
+  --text-body: 15px;
+  --text-body--line-height: 1.8; /* 本文、ボタン、入力欄 */
+  --text-card: 14px;
+  --text-card--line-height: 1.6; /* カードの中の文 */
+  --text-note: 13px;
+  --text-note--line-height: 1.6; /* 補足(いちばん小さい) */
+
+  /* ---- 余白 -------------------------------------------------------- */
+  /* 4px 単位。使うのは 4, 8, 12, 16, 24, 32, 48, 64 だけ(クラスでは 1, 2, 3, 4, 6, 8, 12, 16)。
+     部品の中は 8〜16、部品と部品の間は 16〜24、見出しのまとまりの間は 32〜48 */
+  --spacing: 4px;
+
+  /* ---- 角の丸みと影 ------------------------------------------------ */
+  --radius-input: 8px; /* 入力欄、小さい写真 */
+  --radius-card: 12px; /* カード、写真 */
+  --radius-panel: 16px; /* ダイアログ、板 */
+  --radius-full: 999px; /* ボタン、ラベル */
+  /* 影は、メニュー、ダイアログ、知らせの板など、浮いているものだけ。カードには付けず、線で区切る */
+  --shadow-*: initial;
+  --shadow-float: 0 8px 24px rgba(22, 37, 28, 0.16);
+
+  /* ---- 画面の幅と列 ------------------------------------------------ */
+  /* スマートフォン(599px まで): 左右 16px、商品 2列、森びと 1列
+     タブレット(600〜1023px): 左右 24px、商品 3列、森びと 2列
+     パソコン(1024px から): 左右 32px、商品 4列、森びと 3列、中身の最大の幅 1120px */
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 600px;
+  --breakpoint-pc: 1024px;
+  --container-content: 1120px;
+
+  /* ---- 写真の比率 -------------------------------------------------- */
+  /* 枠いっぱいに切り抜いて表示する(object-fit: cover)。比率はこの4つだけ */
+  --aspect-photo: 4 / 3; /* 商品の写真、記事の写真 */
+  --aspect-cover: 16 / 9; /* カバー画像、トップの写真 */
+  --aspect-cover-wide: 3 / 1; /* パソコンの幅の、森びとのページのカバー画像(16:9 の写真の上下を切る) */
+  /* 丸い写真は 1:1(88px、44px、28px) */
+}
+
+/* next/font が html に付ける変数(src/app/fonts.ts)を、書体のクラスにつなぐ。変数を参照するため inline にする */
+@theme inline {
+  --font-sans: var(--font-noto-sans-jp), sans-serif;
+  --font-heading: var(--font-zen-maru-gothic), sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+  }
+}
+
+/*
+ * 部品の決まり(コンポーネントで守る。トークンではない)
+ * - ボタン: 高さ 48px(表の中などの小は 40px)、角は丸(--radius-full)、文字は 15px の太字。
+ *   種類は、主なボタン(濃い緑)、購入のボタン(柿色)、枠だけのボタン、控えめなボタン、消す操作のボタン(赤い枠)、文字だけのボタン。
+ *   状態は、通常、押したとき、フォーカス、使えないとき、処理の途中(押した直後にして、2回押せないようにする)。
+ * - 入力欄: 高さ 48px、角 8px、枠は --color-border-strong。押す場所は、どれも 44px 以上。
+ *   欄の名前は欄の上に書く。うすい文字(例)を名前の代わりにしない。欄は1列、間は 24px。必ず入れる欄に「必須」。
+ *   誤りは、欄のすぐ下に、赤い文字とアイコンで、直し方を書く。送ったあとは、画面の上にも誤りの数を示す。
+ * - フォーカス: outline 3px solid var(--color-info)、outline-offset 2px。
+ * - アイコン: 線で描く。太さ 2px、大きさ 24px。
+ * - 写真の上に文字を置くときは、白い板を敷く。文字と地のコントラスト比は 4.5 対 1 以上(いちばん小さい補足の文字も同じ)。
+ *
+ * 案の画面と、この決まりが違う所(実装では、この決まりに合わせる。2026-12-16 に確かめた)
+ * - 「必須」の札: 画面の案は 12px。13px(--text-note)で実装し、Issue #370 の PR で画面を見て Kaz が判断する。
+ */
