@@ -9,6 +9,8 @@ import {
   type EnrollmentLoginFormState,
   initialEnrollmentLoginFormState,
 } from "./state";
+import { buttonClass } from "@/components/button";
+import { INPUT_CLASS } from "@/components/field";
 
 // リンクを開いた画面で、パスワードを確かめるフォーム(SCR-028、FR-247)。
 // この画面でパスワードをまだ確かめていないとき(パスワードを入れた端末と別の端末でリンクを開いたときなど)に示す。
@@ -31,7 +33,7 @@ export function EnrollmentLoginForm({ linkToken }: { linkToken: string }) {
       {message && (
         <p
           role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+          className="rounded-input border border-error bg-error-surface p-3 text-error"
         >
           {message}
         </p>
@@ -40,7 +42,10 @@ export function EnrollmentLoginForm({ linkToken }: { linkToken: string }) {
       <input type="hidden" name="token" value={linkToken} />
 
       <div className="space-y-1">
-        <label htmlFor="enrollment-login-email" className="block font-medium">
+        <label
+          htmlFor="enrollment-login-email"
+          className="block text-card font-bold"
+        >
           メールアドレス
         </label>
         <input
@@ -52,14 +57,14 @@ export function EnrollmentLoginForm({ linkToken }: { linkToken: string }) {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         />
       </div>
 
       <div className="space-y-1">
         <label
           htmlFor="enrollment-login-password"
-          className="block font-medium"
+          className="block text-card font-bold"
         >
           パスワード
         </label>
@@ -68,14 +73,14 @@ export function EnrollmentLoginForm({ linkToken }: { linkToken: string }) {
           name="password"
           autoComplete="current-password"
           required
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         />
       </div>
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {pending ? "送信しています" : "次へ"}
       </button>

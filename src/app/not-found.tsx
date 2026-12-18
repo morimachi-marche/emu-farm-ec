@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+
 export const metadata: Metadata = {
   title: "ページが見つかりません",
   robots: { index: false, follow: false },
@@ -10,16 +13,20 @@ export const metadata: Metadata = {
 // 権限がないことと、ページがないことを分けずに示し、権限のない人に、画面の作りを見せない。
 export default function NotFound() {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">ページが見つかりません</h1>
-      <p className="mt-6">
-        お探しのページは、見つかりませんでした。URL を確かめてください。
-      </p>
-      <p className="mt-6">
-        <Link href="/" className="text-blue-700 underline">
-          トップページへ
-        </Link>
-      </p>
-    </main>
+    <>
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+        <h1 className="font-heading text-title">ページが見つかりません</h1>
+        <p className="mt-6">
+          お探しのページは、見つかりませんでした。URL を確かめてください。
+        </p>
+        <p className="mt-6">
+          <Link href="/" className="text-brand underline hover:text-brand-dark">
+            トップページへ
+          </Link>
+        </p>
+      </main>
+      <SiteFooter audience="shop" />
+    </>
   );
 }

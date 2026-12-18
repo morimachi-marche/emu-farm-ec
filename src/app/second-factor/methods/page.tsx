@@ -34,7 +34,7 @@ export default function SecondFactorMethodsPage({
 }: PageProps<"/second-factor/methods">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">2段階認証の手段</h1>
+      <h1 className="font-heading text-title">2段階認証の手段</h1>
       {/* リンクとログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
         <Methods searchParams={searchParams} />
@@ -95,7 +95,10 @@ async function SignedInMethods() {
     return (
       <p className="mt-6">
         このアカウントでは、2段階認証の手段を使いません。{" "}
-        <a href={continuePath} className="underline">
+        <a
+          href={continuePath}
+          className="text-brand underline hover:text-brand-dark"
+        >
           サイトに戻る
         </a>
       </p>

@@ -14,7 +14,7 @@ export default function ConfirmPage({
 }: PageProps<"/signup/confirm">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">登録の確認</h1>
+      <h1 className="font-heading text-title">登録の確認</h1>
       {/* リンクの値は、求めのたびに変わるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
         <ConfirmFormWithToken searchParams={searchParams} />

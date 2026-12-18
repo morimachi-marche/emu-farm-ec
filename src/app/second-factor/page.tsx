@@ -20,7 +20,7 @@ export default function SecondFactorPage({
 }: PageProps<"/second-factor">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">2段階認証の確認</h1>
+      <h1 className="font-heading text-title">2段階認証の確認</h1>
       {/* ログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
         <SecondFactor searchParams={searchParams} />
@@ -42,7 +42,7 @@ async function SecondFactor({
         {link === "failed" ? (
           <p
             role="alert"
-            className="mt-6 rounded border border-red-300 bg-red-50 p-3 text-red-800"
+            className="mt-6 rounded-input border border-error bg-error-surface p-3 text-error"
           >
             認証アプリを登録するためのメールを送れませんでした。ログアウトして、もう一度ログインしてください。
           </p>

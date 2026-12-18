@@ -16,7 +16,7 @@ export default function NewPasswordPage({
 }: PageProps<"/password-reset/confirm">) {
   return (
     <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">新しいパスワードを決める</h1>
+      <h1 className="font-heading text-title">新しいパスワードを決める</h1>
       {/* リンクの値は、求めのたびに変わるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
         <NewPasswordFormWithToken searchParams={searchParams} />

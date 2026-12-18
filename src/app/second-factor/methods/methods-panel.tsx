@@ -20,6 +20,8 @@ import {
   type ReauthenticationFormState,
   type RemovalFormState,
 } from "./state";
+import { buttonClass } from "@/components/button";
+import { INPUT_CLASS } from "@/components/field";
 
 // ログインを終えた人の、2段階認証の手段の一覧と、追加と削除(SCR-028、SCR-004、FR-226、FR-227、FR-244、FR-251)。
 // 追加は、パスワードと今の手段のコードで確かめ直してから、10分の間だけ受け付ける。
@@ -45,19 +47,22 @@ export function MethodsPanel({
   return (
     <div className="mt-6 space-y-8">
       {methods.length === 1 && (
-        <p className="rounded border border-amber-300 bg-amber-50 p-3 text-amber-900">
+        <p className="rounded-input border border-warning bg-warning-surface p-3 text-text">
           2つ目の手段(別のスマートフォンやタブレットの認証アプリ)の登録をおすすめします。
           手段を1つなくしても、もう1つでログインできます。
         </p>
       )}
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">登録している手段</h2>
+        <h2 className="font-heading text-heading">登録している手段</h2>
         <ul className="space-y-4">
           {methods.map((method) => (
-            <li key={method.id} className="rounded border border-gray-300 p-3">
-              <p className="font-medium">{method.name}</p>
-              <p className="text-sm text-gray-700">
+            <li
+              key={method.id}
+              className="rounded-card border border-border p-3"
+            >
+              <p className="text-card font-bold">{method.name}</p>
+              <p className="text-note text-text-muted">
                 {method.authenticatorName
                   ? `認証アプリでの表示: ${method.authenticatorName}`
                   : "この手段は、認証アプリの行に登録の日時が出ません。"}
@@ -67,18 +72,21 @@ export function MethodsPanel({
           ))}
         </ul>
         {!removable && (
-          <p className="text-sm text-gray-700">
+          <p className="text-note text-text-muted">
             手段が1つだけのときは、消せません。消したいときは、先に別の手段を登録してください。
           </p>
         )}
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-lg font-semibold">手段を追加する</h2>
+        <h2 className="font-heading text-heading">手段を追加する</h2>
         {additionAllowed ? <AdditionPanel /> : <ReauthenticationForm />}
       </section>
 
-      <Link href={continuePath} className="block text-center underline">
+      <Link
+        href={continuePath}
+        className="block text-center text-brand underline hover:text-brand-dark"
+      >
         サイトに戻る
       </Link>
     </div>
@@ -106,7 +114,7 @@ function ReauthenticationForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {pending ? "確認しています" : "確認する"}
       </button>
@@ -139,7 +147,7 @@ function AdditionPanel() {
       <button
         type="submit"
         disabled={starting}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {starting ? "準備しています" : "追加を始める"}
       </button>
@@ -177,7 +185,7 @@ function AdditionFinishForm({
           QR
           コードを読み取れないときは、認証アプリで「キーを入力」などを選び、次の文字を入れてください。
         </p>
-        <code className="block rounded bg-gray-100 p-3 break-all">
+        <code className="block rounded-input bg-surface-muted p-3 break-all">
           {secret}
         </code>
       </div>
@@ -190,7 +198,7 @@ function AdditionFinishForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {pending ? "確認しています" : "追加する"}
       </button>
@@ -206,7 +214,9 @@ function RemovalForm({ factorId }: { factorId: string }) {
   const message = removalMessage(state);
   return (
     <details className="mt-3">
-      <summary className="cursor-pointer underline">この手段を消す</summary>
+      <summary className="cursor-pointer text-brand underline hover:text-brand-dark">
+        この手段を消す
+      </summary>
       <form action={formAction} className="mt-3 space-y-4" noValidate>
         <p>
           本人の確認のため、パスワードと、<strong>残す</strong>
@@ -222,7 +232,7 @@ function RemovalForm({ factorId }: { factorId: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded border border-red-700 px-4 py-3 font-semibold text-red-700 disabled:opacity-50"
+          className={buttonClass({ variant: "danger", fullWidth: true })}
         >
           {pending ? "確認しています" : "消す"}
         </button>
@@ -234,7 +244,7 @@ function RemovalForm({ factorId }: { factorId: string }) {
 function PasswordField({ id }: { id: string }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="block text-card font-bold">
         パスワード
       </label>
       <input
@@ -243,7 +253,7 @@ function PasswordField({ id }: { id: string }) {
         type="password"
         autoComplete="current-password"
         required
-        className="w-full rounded border border-gray-400 px-3 py-2"
+        className={INPUT_CLASS}
       />
     </div>
   );
@@ -252,7 +262,7 @@ function PasswordField({ id }: { id: string }) {
 function CodeField({ id, label }: { id: string; label: string }) {
   return (
     <div className="space-y-1">
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="block text-card font-bold">
         {label}
       </label>
       <input
@@ -262,7 +272,7 @@ function CodeField({ id, label }: { id: string; label: string }) {
         inputMode="numeric"
         autoComplete="one-time-code"
         required
-        className="w-full rounded border border-gray-400 px-3 py-2 tracking-widest"
+        className={`${INPUT_CLASS} tracking-widest`}
       />
     </div>
   );
@@ -272,7 +282,7 @@ function Alert({ message }: { message: string }) {
   return (
     <p
       role="alert"
-      className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+      className="rounded-input border border-error bg-error-surface p-3 text-error"
     >
       {message}
     </p>

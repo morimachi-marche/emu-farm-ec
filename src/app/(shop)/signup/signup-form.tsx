@@ -8,6 +8,8 @@ import type { RegistrationApplicationError } from "@/modules/account";
 
 import { submitRegistrationApplication } from "./actions";
 import { initialSignupFormState } from "./state";
+import { buttonClass } from "@/components/button";
+import { INPUT_CLASS } from "@/components/field";
 
 // 会員の登録の申し込みのフォーム(SCR-022)。
 // 受け付けたときは、申し込まれたメールアドレスによらず、同じ表示にする(FR-142)。
@@ -39,11 +41,11 @@ export function SignupForm({
   if (state.status === "accepted") {
     return (
       <div role="status" className="mt-6 space-y-3">
-        <p className="font-semibold">確認のメールを送りました。</p>
+        <p className="font-bold">確認のメールを送りました。</p>
         <p>
           メールのリンクを開き、「登録を完了する」を押すと、登録が完了します。リンクの期限は、1時間です。
         </p>
-        <p className="text-sm text-gray-600">
+        <p className="text-note text-text-muted">
           メールが届かないときは、迷惑メールのフォルダを確かめてください。
         </p>
       </div>
@@ -62,14 +64,14 @@ export function SignupForm({
       {state.status === "rejected" && (
         <p
           role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+          className="rounded-input border border-error bg-error-surface p-3 text-error"
         >
           送信を受け付けられませんでした。時間をおいて、もう一度お試しください。
         </p>
       )}
 
       <div className="space-y-1">
-        <label htmlFor="signup-email" className="block font-medium">
+        <label htmlFor="signup-email" className="block text-card font-bold">
           メールアドレス
         </label>
         <input
@@ -83,17 +85,17 @@ export function SignupForm({
           onChange={(event) => setEmail(event.target.value)}
           aria-invalid={emailError}
           aria-describedby={emailError ? "signup-email-error" : undefined}
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         />
         {emailError && (
-          <p id="signup-email-error" className="text-sm text-red-700">
+          <p id="signup-email-error" className="text-note font-bold text-error">
             {errorMessage("email_invalid")}
           </p>
         )}
       </div>
 
       <div className="space-y-1">
-        <label htmlFor="signup-password" className="block font-medium">
+        <label htmlFor="signup-password" className="block text-card font-bold">
           パスワード
         </label>
         <PasswordInput
@@ -109,13 +111,16 @@ export function SignupForm({
               ? "signup-password-hint signup-password-error"
               : "signup-password-hint"
           }
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         />
-        <p id="signup-password-hint" className="text-sm text-gray-600">
+        <p id="signup-password-hint" className="text-note text-text-muted">
           {passwordMinLength}文字以上にしてください。
         </p>
         {passwordErrors.length > 0 && (
-          <p id="signup-password-error" className="text-sm text-red-700">
+          <p
+            id="signup-password-error"
+            className="text-note font-bold text-error"
+          >
             {passwordErrors.map((error) => errorMessage(error)).join("")}
           </p>
         )}
@@ -132,13 +137,13 @@ export function SignupForm({
             onChange={(event) => setAgreedToTerms(event.target.checked)}
             aria-invalid={termsError}
             aria-describedby={termsError ? "signup-terms-error" : undefined}
-            className="mt-1 size-4"
+            className="mt-1 size-5 accent-brand"
           />
           <label htmlFor="signup-agreedToTerms">
             <Link
               href="/terms"
               target="_blank"
-              className="text-blue-700 underline"
+              className="text-brand underline hover:text-brand-dark"
             >
               利用規約
             </Link>
@@ -146,7 +151,7 @@ export function SignupForm({
             <Link
               href="/privacy"
               target="_blank"
-              className="text-blue-700 underline"
+              className="text-brand underline hover:text-brand-dark"
             >
               プライバシーポリシー
             </Link>
@@ -154,7 +159,7 @@ export function SignupForm({
           </label>
         </div>
         {termsError && (
-          <p id="signup-terms-error" className="text-sm text-red-700">
+          <p id="signup-terms-error" className="text-note font-bold text-error">
             {errorMessage("terms_not_agreed")}
           </p>
         )}
@@ -163,7 +168,7 @@ export function SignupForm({
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {pending ? "送信しています" : "登録を申し込む"}
       </button>

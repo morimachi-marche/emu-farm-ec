@@ -9,6 +9,8 @@ import {
   initialSecondFactorCodeFormState,
   type SecondFactorCodeFormState,
 } from "./state";
+import { buttonClass } from "@/components/button";
+import { INPUT_CLASS } from "@/components/field";
 
 // 2段階認証の確認のフォーム(SCR-025)。認証アプリに表示された6桁のコードを入れる(基本設計書の AUTH-022)。
 // next は、2段階目を終えたあとに戻るページである(会員だけ)。
@@ -31,7 +33,7 @@ export function SecondFactorCodeForm({ next }: { next: string }) {
       {message && (
         <p
           role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
+          className="rounded-input border border-error bg-error-surface p-3 text-error"
         >
           {message}
         </p>
@@ -40,7 +42,10 @@ export function SecondFactorCodeForm({ next }: { next: string }) {
       <input type="hidden" name="next" value={next} />
 
       <div className="space-y-1">
-        <label htmlFor="second-factor-code" className="block font-medium">
+        <label
+          htmlFor="second-factor-code"
+          className="block text-card font-bold"
+        >
           認証アプリに表示されている6桁のコード
         </label>
         <input
@@ -50,14 +55,14 @@ export function SecondFactorCodeForm({ next }: { next: string }) {
           inputMode="numeric"
           autoComplete="one-time-code"
           required
-          className="w-full rounded border border-gray-400 px-3 py-2 tracking-widest"
+          className={`${INPUT_CLASS} tracking-widest`}
         />
       </div>
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {pending ? "確認しています" : "確認する"}
       </button>
