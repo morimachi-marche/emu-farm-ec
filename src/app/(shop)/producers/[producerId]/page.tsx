@@ -19,7 +19,7 @@ export default function ProducerPage({
   params,
 }: PageProps<"/producers/[producerId]">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       {/* 生産者の情報は、求めのたびに読むため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
         <Producer params={params} />

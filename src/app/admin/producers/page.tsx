@@ -27,7 +27,7 @@ export default function ProducersPage({
   searchParams,
 }: PageProps<"/admin/producers">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="text-2xl font-semibold">生産者の一覧</h1>
       <p className="mt-4">
         <Link href={ADMIN_HOME_PATH} className="text-blue-700 underline">

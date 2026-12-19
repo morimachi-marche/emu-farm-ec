@@ -19,7 +19,7 @@ const path = "/producer/settings";
 // Stripe が生産者に出す書類を、書類の部品(IF-013)で受け取る。
 export default function ProducerSettingsPage() {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       {/* ログインの状態と生産者の役割は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components)。
           見出しも中に置き、生産者でない会員には、生産者の画面の見出しを示さない */}
       <Suspense>

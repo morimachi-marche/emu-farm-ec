@@ -27,7 +27,7 @@ export default function SecondFactorRemovalPage({
   params,
 }: PageProps<"/admin/producers/[producerId]/second-factors/remove">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="text-2xl font-semibold">
         2段階認証の手段の登録をすべて消す
       </h1>

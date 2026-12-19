@@ -39,7 +39,7 @@ export default function ProducerDetailPage({
   searchParams,
 }: PageProps<"/admin/producers/[producerId]">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="text-2xl font-semibold">生産者の詳細</h1>
       <p className="mt-4">
         <Link href={PRODUCERS_PATH} className="text-blue-700 underline">
