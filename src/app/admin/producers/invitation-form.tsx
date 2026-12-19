@@ -59,5 +59,5 @@ const ERRORS: Partial<Record<InvitationFormState["status"], string>> = {
   invalid: "メールアドレスの形が正しくありません。",
   admin_email:
     "このメールアドレスは、管理者のアカウントに使われているため、招待を送れません。",
-  already_producer: "このメールアドレスの会員は、すでに生産者です。",
+  already_producer: "このメールアドレスの会員は、すでに森びとです。",
 };

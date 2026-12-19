@@ -56,7 +56,7 @@ async function Confirmation({
           {FEE_RATE_MESSAGES.not_found}
         </p>
         <p className="mt-4">
-          <BackLink href={PRODUCERS_PATH}>生産者の一覧に戻る</BackLink>
+          <BackLink href={PRODUCERS_PATH}>森びとの一覧に戻る</BackLink>
         </p>
       </>
     );
@@ -64,7 +64,7 @@ async function Confirmation({
   const backLink = (
     <p className="mt-6">
       <BackLink href={producerDetailPath(producer.id)}>
-        消さずに、生産者の詳細に戻る
+        消さずに、森びとの詳細に戻る
       </BackLink>
     </p>
   );
@@ -82,21 +82,21 @@ async function Confirmation({
   return (
     <>
       <dl className="mt-6">
-        <dt className="text-note text-text-muted">生産者のメールアドレス</dt>
+        <dt className="text-note text-text-muted">森びとのメールアドレス</dt>
         <dd className="break-all">{producer.email ?? "なし"}</dd>
       </dl>
       <p className="mt-6">消すと、次のことが起きます。</p>
       <ul className="mt-2 list-disc space-y-1 pl-6">
-        <li>この生産者の2段階認証の手段の登録が、すべて消えます。</li>
-        <li>この生産者のログインが、すべて終わります。</li>
-        <li>この生産者に、消したことを知らせるメールが届きます。</li>
+        <li>この森びとの2段階認証の手段の登録が、すべて消えます。</li>
+        <li>この森びとのログインが、すべて終わります。</li>
+        <li>この森びとに、消したことを知らせるメールが届きます。</li>
         <li>
-          この生産者は、次のログインで、メールに届くリンクから、手段を登録し直します。
+          この森びとは、次のログインで、メールに届くリンクから、手段を登録し直します。
         </li>
         <li>消した日時と、操作した管理者が記録されます。</li>
       </ul>
       <p className="mt-4">
-        消す前に、依頼した人が生産者の本人であることを確かめてください。
+        消す前に、依頼した人が森びとの本人であることを確かめてください。
       </p>
       <form action={submitSecondFactorRemoval} className="mt-6">
         <input type="hidden" name="producerId" value={producer.id} />

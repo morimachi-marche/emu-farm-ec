@@ -26,7 +26,7 @@ import { FeeRateForm } from "./fee-rate-form";
 import { BackLink, TEXT_LINK_CLASS } from "@/components/text-link";
 
 export const metadata: Metadata = {
-  title: "生産者の詳細",
+  title: "森びとの詳細",
   robots: { index: false, follow: false },
 };
 
@@ -41,9 +41,9 @@ export default function ProducerDetailPage({
 }: PageProps<"/admin/producers/[producerId]">) {
   return (
     <main className="mx-auto w-full max-w-form-wide flex-1 px-4 py-8">
-      <h1 className="font-heading text-title">生産者の詳細</h1>
+      <h1 className="font-heading text-title">森びとの詳細</h1>
       <p className="mt-4">
-        <BackLink href={PRODUCERS_PATH}>生産者の一覧に戻る</BackLink>
+        <BackLink href={PRODUCERS_PATH}>森びとの一覧に戻る</BackLink>
       </p>
       {/* ログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
@@ -125,7 +125,7 @@ function RegistrationSection({ producer }: { producer: ProducerDetail }) {
   const rows: [string, string][] = [
     ["メールアドレス", producer.email ?? "なし(退会した会員)"],
     [
-      "生産者向けの利用規約に同意した日時",
+      "利用規約(販売者向け)に同意した日時",
       formatDateTime(producer.termsAgreedAt),
     ],
     ["役割が付いた日時", formatDateTime(producer.roleGrantedAt)],
@@ -292,7 +292,7 @@ function SecondFactorSection({
       {producer.removedAt === null ? (
         <>
           <p className="mt-4">
-            生産者が、2段階認証の手段をすべてなくしてログインできないときと、アカウントを他人に使われたおそれがあるときに、手段の登録をすべて消します。
+            森びとが、2段階認証の手段をすべてなくしてログインできないときと、アカウントを他人に使われたおそれがあるときに、手段の登録をすべて消します。
           </p>
           <p className="mt-4">
             <Link

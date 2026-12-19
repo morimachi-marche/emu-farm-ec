@@ -35,7 +35,7 @@ async function AdminHome() {
     <>
       {/* 生産者の一覧(SCR-047)へ移る(基本設計書の画面遷移の図) */}
       <Link href={PRODUCERS_PATH} className="mt-6 block underline">
-        生産者の一覧
+        森びとの一覧
       </Link>
       {/* 運賃表の取り込み(SCR-050)へ移る(基本設計書の画面遷移の図) */}
       <Link href={SHIPPING_RATES_ADMIN_PATH} className="mt-6 block underline">

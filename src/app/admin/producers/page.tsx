@@ -19,7 +19,7 @@ import { InvitationForm } from "./invitation-form";
 import { INVITATION_RESULTS, producerDetailPath } from "./state";
 
 export const metadata: Metadata = {
-  title: "生産者の一覧",
+  title: "森びとの一覧",
   robots: { index: false, follow: false },
 };
 
@@ -31,7 +31,7 @@ export default function ProducersPage({
 }: PageProps<"/admin/producers">) {
   return (
     <main className="mx-auto w-full max-w-form-wide flex-1 px-4 py-8">
-      <h1 className="font-heading text-title">生産者の一覧</h1>
+      <h1 className="font-heading text-title">森びとの一覧</h1>
       <p className="mt-4">
         <BackLink href={ADMIN_HOME_PATH}>管理者の画面に戻る</BackLink>
       </p>
@@ -70,10 +70,10 @@ async function Producers({
 
       <section aria-labelledby="producers-heading" className="mt-8">
         <h2 id="producers-heading" className="font-heading text-heading">
-          生産者
+          森びと
         </h2>
         {producers.length === 0 ? (
-          <p className="mt-4">生産者は、まだいません。</p>
+          <p className="mt-4">森びとは、まだいません。</p>
         ) : (
           <ul className="mt-4 space-y-4">
             {producers.map((producer) => (
@@ -88,7 +88,7 @@ async function Producers({
           id="producer-invitation-heading"
           className="font-heading text-heading"
         >
-          生産者を招待する
+          森びとを招待する
         </h2>
         <InvitationForm />
       </section>
