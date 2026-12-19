@@ -2,7 +2,6 @@ import type {
   InputHTMLAttributes,
   ReactNode,
   SelectHTMLAttributes,
-  TextareaHTMLAttributes,
 } from "react";
 
 // 入力欄の決まり(globals.css の「部品の決まり」)。高さ 48px、角 8px、枠は --color-border-strong。
@@ -26,13 +25,17 @@ export function RequiredBadge() {
   );
 }
 
-// 欄の名前、補足、誤りをまとめる。id は、欄と、補足・誤りの文を結ぶのに使う。
-// 補足と誤りの id は、hintId と errorId で受け取り、欄の aria-describedby に渡す(fieldDescribedBy を使う)。
+// 文字数の表示に渡す値。length は今の文字の数(characterLength で数える)、max は上限。
+export type CharacterCount = { length: number; max: number };
+
+// 欄の名前、補足、文字数、誤りをまとめる。id は、欄と、補足・文字数・誤りの文を結ぶのに使う。
+// 欄の aria-describedby には、fieldDescribedBy で作った値を渡す。
 export function Field({
   id,
   label,
   required = false,
   hint,
+  count,
   error,
   children,
 }: {
@@ -40,6 +43,7 @@ export function Field({
   label: ReactNode;
   required?: boolean;
   hint?: ReactNode;
+  count?: CharacterCount;
   error?: ReactNode;
   children: ReactNode;
 }) {
@@ -58,6 +62,7 @@ export function Field({
         </p>
       ) : null}
       {children}
+      {count ? <CharacterCountText id={`${id}-count`} count={count} /> : null}
       {error ? <FieldError id={`${id}-error`}>{error}</FieldError> : null}
     </div>
   );
@@ -96,14 +101,41 @@ export function FieldError({
   );
 }
 
-// Field の補足と誤りの文を、欄から読み上げられるように結ぶ。
+// 欄の下の文字数の表示(例: 「14 / 2000文字」)。上限を超えたときは、赤い文字にする。
+// 打つたびに読み上げると邪魔になるため、知らせ(aria-live)にはせず、欄の説明として結ぶ。
+function CharacterCountText({
+  id,
+  count,
+}: {
+  id: string;
+  count: CharacterCount;
+}) {
+  const over = count.length > count.max;
+  return (
+    <p
+      id={id}
+      className={`self-end text-note tabular-nums ${over ? "font-bold text-error" : "text-text-muted"}`}
+    >
+      {formatCharacterCount(count)}
+    </p>
+  );
+}
+
+export function formatCharacterCount({ length, max }: CharacterCount): string {
+  const text = `${length} / ${max}文字`;
+  return length > max ? `${text}(${length - max}文字多い)` : text;
+}
+
+// Field の補足、文字数、誤りの文を、欄から読み上げられるように結ぶ。
 export function fieldDescribedBy(
   id: string,
-  { hint, error }: { hint?: unknown; error?: unknown },
+  { hint, count, error }: { hint?: unknown; count?: unknown; error?: unknown },
 ): string | undefined {
-  const ids = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""].filter(
-    Boolean,
-  );
+  const ids = [
+    hint ? `${id}-hint` : "",
+    count ? `${id}-count` : "",
+    error ? `${id}-error` : "",
+  ].filter(Boolean);
   return ids.length > 0 ? ids.join(" ") : undefined;
 }
 
@@ -119,16 +151,4 @@ export function Select({
   ...props
 }: SelectHTMLAttributes<HTMLSelectElement>) {
   return <select {...props} className={`${INPUT_CLASS} ${className ?? ""}`} />;
-}
-
-export function Textarea({
-  className,
-  ...props
-}: TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return (
-    <textarea
-      {...props}
-      className={`${INPUT_CLASS} py-3 leading-[1.8] ${className ?? ""}`}
-    />
-  );
 }

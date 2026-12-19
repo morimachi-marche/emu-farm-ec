@@ -2,7 +2,10 @@
 
 import { useActionState, useState } from "react";
 
+import { Field, fieldDescribedBy } from "@/components/field";
+import { Textarea } from "@/components/textarea";
 import { PREFECTURES } from "@/lib/japanese-address";
+import { characterLength } from "@/lib/text-length";
 import type {
   LegalNoticeField,
   LegalNoticeInput,
@@ -245,11 +248,20 @@ export function PageForm({
           setValues((current) => ({ ...current, displayName: value }))
         }
       />
-      <div className="space-y-1">
-        <label htmlFor={`${prefix}-introduction`} className="block font-medium">
-          紹介文(なければ空のまま)
-        </label>
-        <textarea
+      <Field
+        id={`${prefix}-introduction`}
+        label="紹介文(なければ空のまま)"
+        count={{
+          length: characterLength(values.introduction),
+          max: limits.introductionMaxLength,
+        }}
+        error={
+          errors.introduction
+            ? profileErrorMessage(errors.introduction)
+            : undefined
+        }
+      >
+        <Textarea
           id={`${prefix}-introduction`}
           name="introduction"
           rows={6}
@@ -262,16 +274,12 @@ export function PageForm({
             }))
           }
           aria-invalid={errors.introduction !== undefined}
-          aria-describedby={
-            errors.introduction ? `${prefix}-introduction-error` : undefined
-          }
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          aria-describedby={fieldDescribedBy(`${prefix}-introduction`, {
+            count: true,
+            error: errors.introduction,
+          })}
         />
-        <ErrorText
-          id={`${prefix}-introduction-error`}
-          error={errors.introduction}
-        />
-      </div>
+      </Field>
       <SubmitButton pending={pending} label="生産者のページの情報を保存する" />
     </form>
   );
