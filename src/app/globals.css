@@ -104,6 +104,14 @@
   body {
     background-color: var(--color-bg);
     color: var(--color-text);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  /* フォーカスの枠は、リンク、ボタン、入力欄、チェックボックス、ラジオボタンのどれにも同じ形で出す */
+  :focus-visible {
+    outline: 3px solid var(--color-info);
+    outline-offset: 2px;
   }
 }
 

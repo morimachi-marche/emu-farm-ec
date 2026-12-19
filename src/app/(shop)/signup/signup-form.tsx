@@ -9,7 +9,14 @@ import type { RegistrationApplicationError } from "@/modules/account";
 import { submitRegistrationApplication } from "./actions";
 import { initialSignupFormState } from "./state";
 import { buttonClass } from "@/components/button";
-import { INPUT_CLASS } from "@/components/field";
+import { Checkbox } from "@/components/choice";
+import {
+  Field,
+  FieldError,
+  fieldDescribedBy,
+  INPUT_CLASS,
+} from "@/components/field";
+import { errorCountTitle, Notice } from "@/components/notice";
 
 // 会員の登録の申し込みのフォーム(SCR-022)。
 // 受け付けたときは、申し込まれたメールアドレスによらず、同じ表示にする(FR-142)。
@@ -59,21 +66,49 @@ export function SignupForm({
   );
   const termsError = errors.includes("terms_not_agreed");
 
+  // 空のまま送られた欄は、形の誤りではなく「入力してください」と示す(議事録_2026_1219)。
+  // 送られた値は、入口が返す(パスワードは返さないため、空かどうかは、手元の値で見る)。
+  const emailMissing = emailError && (returnedInput?.email ?? "") === "";
+  const passwordMissing = passwordErrors.length > 0 && password === "";
+  const emailErrorText = emailError
+    ? emailMissing
+      ? "メールアドレスを入力してください。"
+      : errorMessage("email_invalid")
+    : undefined;
+  const passwordErrorText =
+    passwordErrors.length > 0
+      ? passwordMissing
+        ? "パスワードを入力してください。"
+        : passwordErrors.map((error) => errorMessage(error)).join("")
+      : undefined;
+  const passwordHint = `${passwordMinLength}文字以上にしてください。`;
+  const errorCount = [emailError, passwordErrors.length > 0, termsError].filter(
+    Boolean,
+  ).length;
+  const allMissing =
+    (!emailError || emailMissing) &&
+    (passwordErrors.length === 0 || passwordMissing);
+
   return (
-    <form action={formAction} className="mt-6 space-y-5" noValidate>
+    <form action={formAction} className="mt-6 space-y-6" noValidate>
       {state.status === "rejected" && (
-        <p
-          role="alert"
-          className="rounded-input border border-error bg-error-surface p-3 text-error"
-        >
+        <Notice kind="error">
           送信を受け付けられませんでした。時間をおいて、もう一度お試しください。
-        </p>
+        </Notice>
+      )}
+      {errorCount > 0 && (
+        <Notice
+          kind="error"
+          title={errorCountTitle(errorCount, { allMissing })}
+        />
       )}
 
-      <div className="space-y-1">
-        <label htmlFor="signup-email" className="block text-card font-bold">
-          メールアドレス
-        </label>
+      <Field
+        id="signup-email"
+        label="メールアドレス"
+        required
+        error={emailErrorText}
+      >
         <input
           id="signup-email"
           name="email"
@@ -84,20 +119,20 @@ export function SignupForm({
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           aria-invalid={emailError}
-          aria-describedby={emailError ? "signup-email-error" : undefined}
+          aria-describedby={fieldDescribedBy("signup-email", {
+            error: emailErrorText,
+          })}
           className={INPUT_CLASS}
         />
-        {emailError && (
-          <p id="signup-email-error" className="text-note font-bold text-error">
-            {errorMessage("email_invalid")}
-          </p>
-        )}
-      </div>
+      </Field>
 
-      <div className="space-y-1">
-        <label htmlFor="signup-password" className="block text-card font-bold">
-          パスワード
-        </label>
+      <Field
+        id="signup-password"
+        label="パスワード"
+        required
+        hint={passwordHint}
+        error={passwordErrorText}
+      >
         <PasswordInput
           id="signup-password"
           name="password"
@@ -106,62 +141,48 @@ export function SignupForm({
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           aria-invalid={passwordErrors.length > 0}
-          aria-describedby={
-            passwordErrors.length > 0
-              ? "signup-password-hint signup-password-error"
-              : "signup-password-hint"
-          }
+          aria-describedby={fieldDescribedBy("signup-password", {
+            hint: passwordHint,
+            error: passwordErrorText,
+          })}
           className={INPUT_CLASS}
         />
-        <p id="signup-password-hint" className="text-note text-text-muted">
-          {passwordMinLength}文字以上にしてください。
-        </p>
-        {passwordErrors.length > 0 && (
-          <p
-            id="signup-password-error"
-            className="text-note font-bold text-error"
-          >
-            {passwordErrors.map((error) => errorMessage(error)).join("")}
-          </p>
-        )}
-      </div>
+      </Field>
 
-      <div className="space-y-1">
-        <div className="flex items-start gap-2">
-          <input
-            id="signup-agreedToTerms"
-            name="agreedToTerms"
-            type="checkbox"
-            required
-            checked={agreedToTerms}
-            onChange={(event) => setAgreedToTerms(event.target.checked)}
-            aria-invalid={termsError}
-            aria-describedby={termsError ? "signup-terms-error" : undefined}
-            className="mt-1 size-5 accent-brand"
-          />
-          <label htmlFor="signup-agreedToTerms">
-            <Link
-              href="/terms"
-              target="_blank"
-              className="text-brand underline hover:text-brand-dark"
-            >
-              利用規約
-            </Link>
-            と
-            <Link
-              href="/privacy"
-              target="_blank"
-              className="text-brand underline hover:text-brand-dark"
-            >
-              プライバシーポリシー
-            </Link>
-            に同意する
-          </label>
-        </div>
+      <div>
+        <Checkbox
+          id="signup-agreedToTerms"
+          name="agreedToTerms"
+          required
+          checked={agreedToTerms}
+          onChange={(event) => setAgreedToTerms(event.target.checked)}
+          error={termsError}
+          aria-describedby={termsError ? "signup-terms-error" : undefined}
+          label={
+            <>
+              <Link
+                href="/terms"
+                target="_blank"
+                className="text-brand underline hover:text-brand-dark"
+              >
+                利用規約
+              </Link>
+              と
+              <Link
+                href="/privacy"
+                target="_blank"
+                className="text-brand underline hover:text-brand-dark"
+              >
+                プライバシーポリシー
+              </Link>
+              に同意する
+            </>
+          }
+        />
         {termsError && (
-          <p id="signup-terms-error" className="text-note font-bold text-error">
+          <FieldError id="signup-terms-error">
             {errorMessage("terms_not_agreed")}
-          </p>
+          </FieldError>
         )}
       </div>
 
