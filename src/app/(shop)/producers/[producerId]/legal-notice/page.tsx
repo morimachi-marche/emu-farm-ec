@@ -8,6 +8,7 @@ import { getPublicProducerProfile, type LegalNotice } from "@/modules/producer";
 
 import { SHIPPING_RATES_PATH } from "../../../shipping-rates/paths";
 import { producerPagePath } from "../paths";
+import { BackLink } from "@/components/text-link";
 
 export const metadata: Metadata = {
   title: "特定商取引法に基づく表記",
@@ -41,12 +42,9 @@ async function Notice({
   return (
     <>
       <p className="mt-4">
-        <Link
-          href={producerPagePath(profile.producerId)}
-          className="text-blue-700 underline"
-        >
+        <BackLink href={producerPagePath(profile.producerId)}>
           {profile.displayName ?? "生産者のページ"}に戻る
-        </Link>
+        </BackLink>
       </p>
       <section aria-labelledby="seller-heading" className="mt-8">
         <h2 id="seller-heading" className="text-xl font-semibold">

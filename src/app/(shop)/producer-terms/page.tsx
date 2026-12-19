@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { Prose } from "@/components/prose";
+
 export const metadata: Metadata = {
   title: "利用規約(生産者向け)",
 };
@@ -8,9 +10,11 @@ export const metadata: Metadata = {
 // 本文は、Issue #167 で書く。
 export default function ProducerTermsPage() {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">利用規約(生産者向け)</h1>
-      <p className="mt-6">本文は、準備中です。</p>
+    <main className="mx-auto w-full max-w-prose flex-1 px-4 py-8">
+      <h1 className="font-heading text-title">利用規約(生産者向け)</h1>
+      <Prose className="mt-6">
+        <p>本文は、準備中です。</p>
+      </Prose>
     </main>
   );
 }

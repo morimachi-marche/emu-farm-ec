@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
 
 import type {
@@ -15,6 +14,7 @@ import { buttonClass } from "@/components/button";
 import { Checkbox } from "@/components/choice";
 import { Field, fieldDescribedBy, INPUT_CLASS } from "@/components/field";
 import { errorCountTitle, Notice } from "@/components/notice";
+import { BackLink } from "@/components/text-link";
 
 // 送り先の住所の保存と更新のフォーム(SCR-030)。
 // 入力は、状態(useState)で持つ。誤りを返したときに、入れた値を消さないためである。
@@ -184,12 +184,7 @@ export function AddressForm({
         {pending ? "保存しています" : submitLabel}
       </button>
       <p>
-        <Link
-          href={ADDRESSES_PATH}
-          className="text-brand underline hover:text-brand-dark"
-        >
-          送り先の一覧に戻る
-        </Link>
+        <BackLink href={ADDRESSES_PATH}>送り先の一覧に戻る</BackLink>
       </p>
     </form>
   );
