@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { listMemberAddresses } from "@/modules/account";
@@ -8,6 +7,7 @@ import { memberAccessToken } from "../access-token";
 import { AddressForm } from "../address-form";
 import { addressFormLimits } from "../form-limits";
 import { ADDRESS_RESULTS, ADDRESSES_PATH } from "../state";
+import { BackLink } from "@/components/text-link";
 
 export const metadata: Metadata = {
   title: "送り先を更新する",
@@ -18,7 +18,7 @@ export default function EditAddressPage({
   params,
 }: PageProps<"/account/addresses/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form-wide flex-1 px-4 py-8">
       <h1 className="font-heading text-title">送り先を更新する</h1>
       <Suspense>
         <EditAddress params={params} />
@@ -40,12 +40,7 @@ async function EditAddress({
       <div className="mt-6 space-y-3">
         <p role="alert">{ADDRESS_RESULTS.not_found}</p>
         <p>
-          <Link
-            href={ADDRESSES_PATH}
-            className="text-brand underline hover:text-brand-dark"
-          >
-            送り先の一覧に戻る
-          </Link>
+          <BackLink href={ADDRESSES_PATH}>送り先の一覧に戻る</BackLink>
         </p>
       </div>
     );

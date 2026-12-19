@@ -11,7 +11,8 @@ import {
   initialEnrollmentStartFormState,
 } from "./state";
 import { buttonClass } from "@/components/button";
-import { INPUT_CLASS } from "@/components/field";
+import { Field, INPUT_CLASS } from "@/components/field";
+import { Notice } from "@/components/notice";
 
 // 最初の手段の登録(SCR-028、FR-247)。認証アプリの入れ方、QR コードの読み方、QR コードを読めないときに
 // 手で入れる文字を示す(SCR-004)。QR コードは、「登録を始める」を押したときに作る(AUTH-017)。
@@ -45,14 +46,7 @@ export function EnrollmentPanel({ linkToken }: { linkToken: string }) {
           コードを示します。
         </li>
       </ol>
-      {message && (
-        <p
-          role="alert"
-          className="rounded-input border border-error bg-error-surface p-3 text-error"
-        >
-          {message}
-        </p>
-      )}
+      {message && <Notice kind="error">{message}</Notice>}
       <input type="hidden" name="token" value={linkToken} />
       <button
         type="submit"
@@ -103,22 +97,16 @@ function EnrollmentFinishForm({
         </code>
       </div>
 
-      {message && (
-        <p
-          role="alert"
-          className="rounded-input border border-error bg-error-surface p-3 text-error"
-        >
-          {message}
-        </p>
-      )}
+      {message && <Notice kind="error">{message}</Notice>}
 
       <input type="hidden" name="token" value={linkToken} />
       <input type="hidden" name="factorId" value={factorId} />
 
-      <div className="space-y-1">
-        <label htmlFor="enrollment-code" className="block text-card font-bold">
-          認証アプリに表示された6桁のコード
-        </label>
+      <Field
+        id="enrollment-code"
+        label="認証アプリに表示された6桁のコード"
+        required
+      >
         <input
           id="enrollment-code"
           name="code"
@@ -128,7 +116,7 @@ function EnrollmentFinishForm({
           required
           className={`${INPUT_CLASS} tracking-widest`}
         />
-      </div>
+      </Field>
 
       <button
         type="submit"

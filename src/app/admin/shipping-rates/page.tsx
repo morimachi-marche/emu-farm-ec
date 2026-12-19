@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { ADMIN_HOME_PATH } from "@/modules/account";
@@ -18,6 +17,7 @@ import {
   SHIPPING_RATES_RESULTS,
   type ShippingRatesResult,
 } from "./state";
+import { BackLink } from "@/components/text-link";
 
 export const metadata: Metadata = {
   title: "運賃表の取り込み",
@@ -31,12 +31,10 @@ export default function ShippingRatesAdminPage({
   searchParams,
 }: PageProps<"/admin/shipping-rates">) {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-content flex-1 px-4 py-8">
       <h1 className="text-2xl font-semibold">運賃表の取り込み</h1>
       <p className="mt-4">
-        <Link href={ADMIN_HOME_PATH} className="text-blue-700 underline">
-          管理者の画面に戻る
-        </Link>
+        <BackLink href={ADMIN_HOME_PATH}>管理者の画面に戻る</BackLink>
       </p>
       {/* ログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>

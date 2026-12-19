@@ -15,7 +15,7 @@ export default function NotFound() {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+      <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
         <h1 className="font-heading text-title">ページが見つかりません</h1>
         <p className="mt-6">
           お探しのページは、見つかりませんでした。URL を確かめてください。

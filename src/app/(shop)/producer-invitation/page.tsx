@@ -19,7 +19,7 @@ export default function ProducerInvitationPage({
   searchParams,
 }: PageProps<"/producer-invitation">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="font-heading text-title">森びとの招待を受ける</h1>
       {/* リンクの値は、求めのたびに変わるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>

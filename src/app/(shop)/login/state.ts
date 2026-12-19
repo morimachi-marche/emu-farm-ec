@@ -1,7 +1,7 @@
 // ログインのフォーム(SCR-024)の状態。
 //   idle: まだ送っていない。
 //   logged_in: ログインできた。to は移り先である。フォームが、ページを読み込み直して移る(Issue #284)。
-//   invalid: メールアドレスかパスワードが空である。
+//   invalid: メールアドレスかパスワードが空である。missing は、空だった欄である(欄の下に「入力してください」を出すため)。
 //   failed: メールアドレスかパスワードが違う。または、ログインを受け付けないアカウントである。
 //           どちらも同じ表示にする(基本設計書の AUTH-012)。
 //   rate_limited: 同じ送り元からのログインが続いたため、Supabase の認証が止めた。
@@ -13,7 +13,12 @@ export type LoginFormState =
   | { status: "idle" }
   | { status: "logged_in"; to: string }
   | {
-      status: "invalid" | "failed" | "rate_limited" | "locked" | "rejected";
+      status: "invalid";
+      email: string;
+      missing: ("email" | "password")[];
+    }
+  | {
+      status: "failed" | "rate_limited" | "locked" | "rejected";
       email: string;
     };
 

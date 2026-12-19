@@ -86,6 +86,22 @@
   --breakpoint-pc: 1024px;
   --container-content: 1120px;
 
+  /* ---- フォームの幅 ------------------------------------------------ */
+  /* フォームは1列で、画面の中央に置く。スマートフォンの幅では、どの欄も画面の幅いっぱいにする(押しやすさを優先)。
+     タブレットとパソコンの幅では、短い値の欄を中身の長さに合わせて狭くし、どれくらい書けばよいかを伝える(議事録_2026_1219) */
+  --container-form: 448px; /* 欄が少ないフォーム: ログイン、会員の登録、パスワードの再設定、2段階認証、退会 */
+  --container-form-wide: 640px; /* 欄が多いフォーム: 送り先の住所、森びとの情報、商品の登録。1行40文字の長い文とそろう */
+  /* 短い値の欄の幅。欄の左右の余白と枠(26px)を足す。選ぶ欄は、さらに矢印の分(24px)を足す */
+  --container-field-postal: calc(8ch + 26px); /* 郵便番号(7桁とハイフン) */
+  --container-field-phone: calc(13ch + 26px); /* 電話番号(11桁とハイフン2つ) */
+  --container-field-prefecture: calc(10em + 50px); /* 都道府県(選ぶ欄) */
+  /* 日付(2026/12/19 の10文字と、カレンダーの印) */
+  --container-field-date: calc(10ch + 50px);
+
+  /* ---- 長い文の幅 -------------------------------------------------- */
+  /* 利用規約、プライバシーポリシーなどの長い文は、1行40文字ほどに抑える(議事録_2026_1219) */
+  --container-prose: 40em;
+
   /* ---- 写真の比率 -------------------------------------------------- */
   /* 枠いっぱいに切り抜いて表示する(object-fit: cover)。比率はこの4つだけ */
   --aspect-photo: 4 / 3; /* 商品の写真、記事の写真 */
@@ -104,6 +120,76 @@
   body {
     background-color: var(--color-bg);
     color: var(--color-text);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+
+  /* フォーカスの枠は、リンク、ボタン、入力欄、チェックボックス、ラジオボタンのどれにも同じ形で出す */
+  :focus-visible {
+    outline: 3px solid var(--color-info);
+    outline-offset: 2px;
+  }
+}
+
+/* 長い文の部品(src/components/prose.tsx)。中身は文書から来るため、要素ごとに見た目を決める */
+@layer components {
+  .prose-ja {
+    max-width: var(--container-prose);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+  }
+  .prose-ja h2 {
+    margin-top: 32px;
+    font-size: var(--text-price);
+    line-height: var(--text-price--line-height);
+    font-weight: 700;
+  }
+  .prose-ja p,
+  .prose-ja ul,
+  .prose-ja > ol {
+    margin-top: 16px;
+  }
+  /* 項は「1.」の番号付き。2行目以降の文の頭を、番号の後ろにそろえる */
+  .prose-ja ol {
+    list-style: decimal;
+    padding-left: 1.75em;
+  }
+  .prose-ja ol > li + li {
+    margin-top: 16px;
+  }
+  /* 号は「(1)」。番号は自動で付け、本文には書かない。2行目以降の文の頭を、番号の後ろにそろえる */
+  .prose-ja ol ol {
+    margin-top: 8px;
+    list-style: none;
+    padding-left: 0;
+    counter-reset: item;
+  }
+  .prose-ja ol ol > li {
+    position: relative;
+    padding-left: 2.25em;
+    counter-increment: item;
+  }
+  .prose-ja ol ol > li + li {
+    margin-top: 8px;
+  }
+  .prose-ja ol ol > li::before {
+    content: "(" counter(item) ")";
+    position: absolute;
+    left: 0;
+  }
+  .prose-ja ul {
+    list-style: disc;
+    padding-left: 1.75em;
+  }
+  .prose-ja ul > li + li {
+    margin-top: 8px;
+  }
+  .prose-ja a {
+    color: var(--color-brand);
+    text-decoration: underline;
+  }
+  .prose-ja a:hover {
+    color: var(--color-brand-dark);
   }
 }
 

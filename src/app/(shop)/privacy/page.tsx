@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { Prose } from "@/components/prose";
+
 export const metadata: Metadata = {
   title: "プライバシーポリシー",
 };
@@ -8,9 +10,11 @@ export const metadata: Metadata = {
 // 本文は、Issue #167 で書く。
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">プライバシーポリシー</h1>
-      <p className="mt-6">本文は、準備中です。</p>
+    <main className="mx-auto w-full max-w-prose flex-1 px-4 py-8">
+      <h1 className="font-heading text-title">プライバシーポリシー</h1>
+      <Prose className="mt-6">
+        <p>本文は、準備中です。</p>
+      </Prose>
     </main>
   );
 }

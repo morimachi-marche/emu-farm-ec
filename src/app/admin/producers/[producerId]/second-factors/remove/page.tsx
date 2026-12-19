@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
 import { getProducerDetail } from "@/modules/producer";
@@ -13,6 +12,7 @@ import {
 } from "../../../state";
 import { submitSecondFactorRemoval } from "../../actions";
 import { RemoveButton } from "./remove-button";
+import { BackLink } from "@/components/text-link";
 
 export const metadata: Metadata = {
   title: "2段階認証の手段の登録をすべて消す",
@@ -27,7 +27,7 @@ export default function SecondFactorRemovalPage({
   params,
 }: PageProps<"/admin/producers/[producerId]/second-factors/remove">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="text-2xl font-semibold">
         2段階認証の手段の登録をすべて消す
       </h1>
@@ -56,21 +56,16 @@ async function Confirmation({
           {FEE_RATE_MESSAGES.not_found}
         </p>
         <p className="mt-4">
-          <Link href={PRODUCERS_PATH} className="text-blue-700 underline">
-            生産者の一覧に戻る
-          </Link>
+          <BackLink href={PRODUCERS_PATH}>生産者の一覧に戻る</BackLink>
         </p>
       </>
     );
   }
   const backLink = (
     <p className="mt-6">
-      <Link
-        href={producerDetailPath(producer.id)}
-        className="text-blue-700 underline"
-      >
+      <BackLink href={producerDetailPath(producer.id)}>
         消さずに、生産者の詳細に戻る
-      </Link>
+      </BackLink>
     </p>
   );
   if (producer.removedAt) {

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // パスワードの下限は、モジュールの値を渡す。フォームは Client Component で、モジュールを読み込めないためである。
 export default function SignupPage() {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="font-heading text-title">会員の登録</h1>
       <SignupForm passwordMinLength={PASSWORD_MIN_LENGTH} />
     </main>

@@ -108,7 +108,25 @@ describe("submitLogin", () => {
       form({ email: " ", password: "password" }),
     );
 
-    expect(state).toEqual({ status: "invalid", email: " " });
+    expect(state).toEqual({
+      status: "invalid",
+      email: " ",
+      missing: ["email"],
+    });
+    expect(mocks.logIn).not.toHaveBeenCalled();
+  });
+
+  it("両方が空のときは、空だった欄を両方返す", async () => {
+    const state = await submitLogin(
+      initialLoginFormState,
+      form({ email: "", password: "" }),
+    );
+
+    expect(state).toEqual({
+      status: "invalid",
+      email: "",
+      missing: ["email", "password"],
+    });
     expect(mocks.logIn).not.toHaveBeenCalled();
   });
 

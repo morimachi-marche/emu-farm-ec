@@ -8,7 +8,7 @@ import { buttonClass } from "@/components/button";
 // そのときは、もう一度申し込む。
 export default function NewPasswordError({ retry }: { retry: () => void }) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="font-heading text-title">新しいパスワードを決める</h1>
       <p role="alert" className="mt-6">
         再設定できたかを確かめられませんでした。新しいパスワードでログインできないときは、もう一度、再設定を申し込んでください。

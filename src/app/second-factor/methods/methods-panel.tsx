@@ -21,7 +21,8 @@ import {
   type RemovalFormState,
 } from "./state";
 import { buttonClass } from "@/components/button";
-import { INPUT_CLASS } from "@/components/field";
+import { Field, INPUT_CLASS } from "@/components/field";
+import { Notice } from "@/components/notice";
 
 // ログインを終えた人の、2段階認証の手段の一覧と、追加と削除(SCR-028、SCR-004、FR-226、FR-227、FR-244、FR-251)。
 // 追加は、パスワードと今の手段のコードで確かめ直してから、10分の間だけ受け付ける。
@@ -243,10 +244,7 @@ function RemovalForm({ factorId }: { factorId: string }) {
 
 function PasswordField({ id }: { id: string }) {
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="block text-card font-bold">
-        パスワード
-      </label>
+    <Field id={id} label="パスワード" required>
       <input
         id={id}
         name="password"
@@ -255,16 +253,13 @@ function PasswordField({ id }: { id: string }) {
         required
         className={INPUT_CLASS}
       />
-    </div>
+    </Field>
   );
 }
 
 function CodeField({ id, label }: { id: string; label: string }) {
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="block text-card font-bold">
-        {label}
-      </label>
+    <Field id={id} label={label} required>
       <input
         id={id}
         name="code"
@@ -274,19 +269,12 @@ function CodeField({ id, label }: { id: string; label: string }) {
         required
         className={`${INPUT_CLASS} tracking-widest`}
       />
-    </div>
+    </Field>
   );
 }
 
 function Alert({ message }: { message: string }) {
-  return (
-    <p
-      role="alert"
-      className="rounded-input border border-error bg-error-surface p-3 text-error"
-    >
-      {message}
-    </p>
-  );
+  return <Notice kind="error">{message}</Notice>;
 }
 
 const LOCKED =

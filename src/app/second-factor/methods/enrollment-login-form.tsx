@@ -10,7 +10,8 @@ import {
   initialEnrollmentLoginFormState,
 } from "./state";
 import { buttonClass } from "@/components/button";
-import { INPUT_CLASS } from "@/components/field";
+import { Field, INPUT_CLASS } from "@/components/field";
+import { Notice } from "@/components/notice";
 
 // リンクを開いた画面で、パスワードを確かめるフォーム(SCR-028、FR-247)。
 // この画面でパスワードをまだ確かめていないとき(パスワードを入れた端末と別の端末でリンクを開いたときなど)に示す。
@@ -26,28 +27,15 @@ export function EnrollmentLoginForm({ linkToken }: { linkToken: string }) {
   const message = alertMessage(state);
 
   return (
-    <form action={formAction} className="mt-6 space-y-5" noValidate>
+    <form action={formAction} className="mt-6 space-y-6" noValidate>
       <p>
         認証アプリを登録する前に、このアカウントのメールアドレスとパスワードを入れてください。
       </p>
-      {message && (
-        <p
-          role="alert"
-          className="rounded-input border border-error bg-error-surface p-3 text-error"
-        >
-          {message}
-        </p>
-      )}
+      {message && <Notice kind="error">{message}</Notice>}
 
       <input type="hidden" name="token" value={linkToken} />
 
-      <div className="space-y-1">
-        <label
-          htmlFor="enrollment-login-email"
-          className="block text-card font-bold"
-        >
-          メールアドレス
-        </label>
+      <Field id="enrollment-login-email" label="メールアドレス" required>
         <input
           id="enrollment-login-email"
           name="email"
@@ -59,15 +47,9 @@ export function EnrollmentLoginForm({ linkToken }: { linkToken: string }) {
           onChange={(event) => setEmail(event.target.value)}
           className={INPUT_CLASS}
         />
-      </div>
+      </Field>
 
-      <div className="space-y-1">
-        <label
-          htmlFor="enrollment-login-password"
-          className="block text-card font-bold"
-        >
-          パスワード
-        </label>
+      <Field id="enrollment-login-password" label="パスワード" required>
         <PasswordInput
           id="enrollment-login-password"
           name="password"
@@ -75,7 +57,7 @@ export function EnrollmentLoginForm({ linkToken }: { linkToken: string }) {
           required
           className={INPUT_CLASS}
         />
-      </div>
+      </Field>
 
       <button
         type="submit"

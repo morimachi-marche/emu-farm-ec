@@ -9,7 +9,8 @@ import { PasswordInput } from "@/components/password-input";
 import { submitLogin } from "./actions";
 import { initialLoginFormState, type LoginFormState } from "./state";
 import { buttonClass } from "@/components/button";
-import { INPUT_CLASS } from "@/components/field";
+import { Field, fieldDescribedBy, INPUT_CLASS } from "@/components/field";
+import { errorCountTitle, Notice } from "@/components/notice";
 
 // ログインのフォーム(SCR-024)。ログインできたときは、入口が返した移り先へ、ページを読み込み直して移る(Issue #284)。
 // メールアドレスかパスワードが違うときと、ログインを受け付けないアカウントのときは、同じ表示にする(AUTH-012)。
@@ -25,29 +26,37 @@ export function LoginForm({ next }: { next: string }) {
   );
   const [email, setEmail] = useState("email" in state ? state.email : "");
   const message = alertMessage(state);
+  const missing = state.status === "invalid" ? state.missing : [];
+  const emailError = missing.includes("email")
+    ? "メールアドレスを入力してください。"
+    : undefined;
+  const passwordError = missing.includes("password")
+    ? "パスワードを入力してください。"
+    : undefined;
 
   if (state.status === "logged_in") {
     return <MoveAfterLogin to={state.to} />;
   }
 
   return (
-    <form action={formAction} className="mt-6 space-y-5" noValidate>
+    <form action={formAction} className="mt-6 space-y-6" noValidate>
       <ScriptedMarker />
-      {message && (
-        <p
-          role="alert"
-          className="rounded-input border border-error bg-error-surface p-3 text-error"
-        >
-          {message}
-        </p>
+      {missing.length > 0 && (
+        <Notice
+          kind="error"
+          title={errorCountTitle(missing.length, { allMissing: true })}
+        />
       )}
+      {message && <Notice kind="error">{message}</Notice>}
 
       <input type="hidden" name="next" value={next} />
 
-      <div className="space-y-1">
-        <label htmlFor="login-email" className="block text-card font-bold">
-          メールアドレス
-        </label>
+      <Field
+        id="login-email"
+        label="メールアドレス"
+        required
+        error={emailError}
+      >
         <input
           id="login-email"
           name="email"
@@ -57,22 +66,32 @@ export function LoginForm({ next }: { next: string }) {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
+          aria-invalid={emailError ? true : undefined}
+          aria-describedby={fieldDescribedBy("login-email", {
+            error: emailError,
+          })}
           className={INPUT_CLASS}
         />
-      </div>
+      </Field>
 
-      <div className="space-y-1">
-        <label htmlFor="login-password" className="block text-card font-bold">
-          パスワード
-        </label>
+      <Field
+        id="login-password"
+        label="パスワード"
+        required
+        error={passwordError}
+      >
         <PasswordInput
           id="login-password"
           name="password"
           autoComplete="current-password"
           required
+          aria-invalid={passwordError ? true : undefined}
+          aria-describedby={fieldDescribedBy("login-password", {
+            error: passwordError,
+          })}
           className={INPUT_CLASS}
         />
-      </div>
+      </Field>
 
       <button
         type="submit"
@@ -109,7 +128,8 @@ function alertMessage(state: LoginFormState): string | null {
     case "logged_in":
       return null;
     case "invalid":
-      return "メールアドレスとパスワードを入れてください。";
+      // 空だった欄は、画面の上の帯と欄の下で示す
+      return null;
     case "failed":
       return "メールアドレスかパスワードが正しくありません。";
     case "locked":

@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 // ログインが要らないページにし、決まった文だけを示す。
 export default function ProducerInvitationDonePage() {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="font-heading text-title">森びととして登録しました</h1>
       <div className="mt-6 space-y-3">
         <p>招待されたメールアドレスと、パスワードで、ログインしてください。</p>

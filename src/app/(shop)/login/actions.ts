@@ -45,7 +45,14 @@ export async function submitLogin(
   const email = normalizeEmail(enteredEmail);
   const password = text(formData.get("password"));
   if (email === "" || password === "") {
-    return { status: "invalid", email: enteredEmail };
+    const missing: ("email" | "password")[] = [];
+    if (email === "") {
+      missing.push("email");
+    }
+    if (password === "") {
+      missing.push("password");
+    }
+    return { status: "invalid", email: enteredEmail, missing };
   }
 
   const requestHeaders = await headers();

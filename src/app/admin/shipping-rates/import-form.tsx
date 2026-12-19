@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { DateInput, Field, fieldDescribedBy } from "@/components/field";
 import { FileInput } from "@/components/file-input";
 
 import { previewShippingRates, submitShippingRateImport } from "./actions";
@@ -10,6 +11,13 @@ import {
   initialShippingRatesPreviewState,
   SHIPPING_RATES_PREVIEW_MESSAGES,
 } from "./state";
+import {
+  CORNER_HEADER_CLASS,
+  NUMBER_CELL_CLASS,
+  NUMBER_COLUMN_HEADER_CLASS,
+  ROW_HEADER_CLASS,
+  TableScroll,
+} from "@/components/table";
 
 // 運賃表の取り込みのフォーム(SCR-050。FR-029)。ファイルといつ確かめた運賃かを送ると、取り込む前に中身を示す。
 // 管理者が、示した中身をヤマト運輸の運賃一覧表と見比べてから、「取り込む」を押す。
@@ -48,33 +56,26 @@ export function ShippingRatesImportForm({
             className="mt-1 block w-full"
           />
         </div>
-        <div>
-          <label
-            htmlFor="shipping-rates-checked-on"
-            className="block font-semibold"
-          >
-            いつ確かめた運賃か
-          </label>
-          <input
+        <Field
+          id="shipping-rates-checked-on"
+          label="いつ確かめた運賃か"
+          required
+          hint="ヤマト運輸の運賃一覧表で、額を確かめた日です。運賃表のページに示します。"
+        >
+          <DateInput
             // 誤りを返したときに、入れた値で作り直す。
             key={checkedOn}
             id="shipping-rates-checked-on"
             name="checkedOn"
-            type="date"
             max={today}
             required
             defaultValue={checkedOn}
             aria-invalid={state.status === "invalid_checked_on" || undefined}
-            aria-describedby="shipping-rates-checked-on-help"
-            className="mt-1 rounded border border-gray-400 px-3 py-2"
+            aria-describedby={fieldDescribedBy("shipping-rates-checked-on", {
+              hint: true,
+            })}
           />
-          <p
-            id="shipping-rates-checked-on-help"
-            className="mt-1 text-sm text-gray-600"
-          >
-            ヤマト運輸の運賃一覧表で、額を確かめた日です。運賃表のページに示します。
-          </p>
-        </div>
+        </Field>
         {(state.status === "invalid_file" ||
           state.status === "invalid_checked_on") && (
           <p role="alert" className="text-red-700">
@@ -115,80 +116,87 @@ export function ShippingRatesImportForm({
             いつ確かめた運賃か: {state.checkedOn}
             。額は、税込みの円です。ヤマト運輸の運賃一覧表と見比べてから、取り込んでください。
           </p>
-          <div className="mt-4 overflow-x-auto">
-            <table className="text-right text-sm">
-              <caption className="text-left font-semibold">
-                宅急便の運賃(発送元の地域とサイズごと)
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col" className="px-2 text-left">
-                    発送元
-                  </th>
-                  <th scope="col" className="px-2">
-                    サイズ
-                  </th>
-                  <th scope="col" className="px-2">
-                    同一都道府県内
-                  </th>
-                  {regions.map((region) => (
-                    <th key={region} scope="col" className="px-2">
-                      {region}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {regions.flatMap((region, regionIndex) =>
-                  sizes.map((size, sizeIndex) => (
-                    <tr key={`${region}-${size}`} className="border-t">
-                      <th scope="row" className="px-2 text-left">
-                        {region}
-                      </th>
-                      <td className="px-2">{size}</td>
-                      <td className="px-2">
-                        {state.content.intraPrefectureRates[regionIndex]?.[
-                          sizeIndex
-                        ]?.toLocaleString("ja-JP") ?? "—"}
-                      </td>
-                      {state.content.rates[regionIndex][sizeIndex].map(
-                        (amount, toIndex) => (
-                          <td key={regions[toIndex]} className="px-2">
-                            {amount.toLocaleString("ja-JP")}
-                          </td>
-                        ),
-                      )}
-                    </tr>
-                  )),
-                )}
-              </tbody>
-            </table>
-          </div>
-          <table className="mt-6 text-right text-sm">
-            <caption className="text-left font-semibold">
-              クール宅急便の料金(宅急便の運賃に足す額)
-            </caption>
+          <TableScroll
+            label="取り込む宅急便の運賃"
+            caption="宅急便の運賃(発送元の地域とサイズごと)"
+            className="mt-4"
+          >
             <thead>
               <tr>
-                <th scope="col" className="px-2">
+                <th scope="col" className={CORNER_HEADER_CLASS}>
+                  発送元
+                </th>
+                <th scope="col" className={NUMBER_COLUMN_HEADER_CLASS}>
                   サイズ
                 </th>
-                <th scope="col" className="px-2">
+                <th scope="col" className={NUMBER_COLUMN_HEADER_CLASS}>
+                  同一都道府県内
+                </th>
+                {regions.map((region) => (
+                  <th
+                    key={region}
+                    scope="col"
+                    className={NUMBER_COLUMN_HEADER_CLASS}
+                  >
+                    {region}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {regions.flatMap((region, regionIndex) =>
+                sizes.map((size, sizeIndex) => (
+                  <tr key={`${region}-${size}`}>
+                    <th scope="row" className={ROW_HEADER_CLASS}>
+                      {region}
+                    </th>
+                    <td className={NUMBER_CELL_CLASS}>{size}</td>
+                    <td className={NUMBER_CELL_CLASS}>
+                      {state.content.intraPrefectureRates[regionIndex]?.[
+                        sizeIndex
+                      ]?.toLocaleString("ja-JP") ?? "—"}
+                    </td>
+                    {state.content.rates[regionIndex][sizeIndex].map(
+                      (amount, toIndex) => (
+                        <td
+                          key={regions[toIndex]}
+                          className={NUMBER_CELL_CLASS}
+                        >
+                          {amount.toLocaleString("ja-JP")}
+                        </td>
+                      ),
+                    )}
+                  </tr>
+                )),
+              )}
+            </tbody>
+          </TableScroll>
+          <TableScroll
+            label="取り込むクール宅急便の料金"
+            caption="クール宅急便の料金(宅急便の運賃に足す額)"
+            className="mt-6 w-fit max-w-full"
+          >
+            <thead>
+              <tr>
+                <th scope="col" className={NUMBER_COLUMN_HEADER_CLASS}>
+                  サイズ
+                </th>
+                <th scope="col" className={NUMBER_COLUMN_HEADER_CLASS}>
                   料金
                 </th>
               </tr>
             </thead>
             <tbody>
               {coolSizes.map((size, index) => (
-                <tr key={size} className="border-t">
-                  <td className="px-2">{size}</td>
-                  <td className="px-2">
+                <tr key={size}>
+                  <td className={NUMBER_CELL_CLASS}>{size}</td>
+                  <td className={NUMBER_CELL_CLASS}>
                     {state.content.coolFees[index].toLocaleString("ja-JP")}
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
+          </TableScroll>
           <form action={submitShippingRateImport} className="mt-6">
             <input type="hidden" name="csv" value={state.csv} />
             <input type="hidden" name="checkedOn" value={state.checkedOn} />

@@ -10,6 +10,14 @@ import {
   SHIPPING_SIZES,
   shippingRateRowsFromOrigin,
 } from "@/modules/product";
+import {
+  COLUMN_HEADER_CLASS,
+  CORNER_HEADER_CLASS,
+  NUMBER_CELL_CLASS,
+  NUMBER_COLUMN_HEADER_CLASS,
+  ROW_HEADER_CLASS,
+  TableScroll,
+} from "@/components/table";
 
 export const metadata: Metadata = {
   title: "運賃表",
@@ -20,7 +28,7 @@ export const metadata: Metadata = {
 // 実際の送料は、商品ページと購入手続きの画面で示す。
 export default function ShippingRatesPage() {
   return (
-    <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-content flex-1 px-4 py-8">
       <h1 className="text-2xl font-semibold">運賃表</h1>
       {/* 管理者が取り込んだ運賃をすぐ示すため、求めのたびに読む。Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
@@ -105,38 +113,43 @@ async function ShippingRates() {
               {region}から送るとき
             </h3>
             {/* スマートフォンの幅に収まらないときは、表だけを横にスクロールする(SCR-001) */}
-            <div className="mt-2 overflow-x-auto">
-              <table className="text-right text-sm whitespace-nowrap">
-                <thead>
-                  <tr>
-                    <th scope="col" className="px-2 text-left">
-                      送り先
+            <TableScroll label={`${region}から送るときの運賃`} className="mt-2">
+              <thead>
+                <tr>
+                  <th scope="col" className={CORNER_HEADER_CLASS}>
+                    送り先
+                  </th>
+                  {SHIPPING_SIZES.map((size) => (
+                    <th
+                      key={size}
+                      scope="col"
+                      className={NUMBER_COLUMN_HEADER_CLASS}
+                    >
+                      {size}サイズ
                     </th>
-                    {SHIPPING_SIZES.map((size) => (
-                      <th key={size} scope="col" className="px-2">
-                        {size}サイズ
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {shippingRateRowsFromOrigin(table.content, originIndex).map(
+                  (row) => (
+                    <tr key={row.destination}>
+                      <th scope="row" className={ROW_HEADER_CLASS}>
+                        {row.destination}
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {shippingRateRowsFromOrigin(table.content, originIndex).map(
-                    (row) => (
-                      <tr key={row.destination} className="border-t">
-                        <th scope="row" className="px-2 text-left">
-                          {row.destination}
-                        </th>
-                        {row.amounts.map((amount, sizeIndex) => (
-                          <td key={SHIPPING_SIZES[sizeIndex]} className="px-2">
-                            {formatYen(amount)}
-                          </td>
-                        ))}
-                      </tr>
-                    ),
-                  )}
-                </tbody>
-              </table>
-            </div>
+                      {row.amounts.map((amount, sizeIndex) => (
+                        <td
+                          key={SHIPPING_SIZES[sizeIndex]}
+                          className={NUMBER_CELL_CLASS}
+                        >
+                          {formatYen(amount)}
+                        </td>
+                      ))}
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </TableScroll>
           </section>
         ))}
       </section>
@@ -148,30 +161,33 @@ async function ShippingRates() {
         <p className="mt-4">
           宅急便の運賃に足す額です。クール宅急便は、120サイズまでです。
         </p>
-        <table className="mt-2 text-right text-sm">
+        <TableScroll
+          label="クール宅急便の料金"
+          className="mt-2 w-fit max-w-full"
+        >
           <thead>
             <tr>
-              <th scope="col" className="px-2 text-left">
+              <th scope="col" className={COLUMN_HEADER_CLASS}>
                 サイズ
               </th>
-              <th scope="col" className="px-2">
+              <th scope="col" className={NUMBER_COLUMN_HEADER_CLASS}>
                 料金
               </th>
             </tr>
           </thead>
           <tbody>
             {COOL_SIZES.map((size, index) => (
-              <tr key={size} className="border-t">
-                <th scope="row" className="px-2 text-left">
+              <tr key={size}>
+                <th scope="row" className={ROW_HEADER_CLASS}>
                   {size}サイズ
                 </th>
-                <td className="px-2">
+                <td className={NUMBER_CELL_CLASS}>
                   {formatYen(table.content.coolFees[index])}
                 </td>
               </tr>
             ))}
           </tbody>
-        </table>
+        </TableScroll>
       </section>
     </>
   );

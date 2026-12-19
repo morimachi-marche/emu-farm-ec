@@ -6,7 +6,8 @@ import { useActionState, useState } from "react";
 import { submitPasswordResetRequest } from "./actions";
 import { initialPasswordResetRequestFormState } from "./state";
 import { buttonClass } from "@/components/button";
-import { INPUT_CLASS } from "@/components/field";
+import { Field, fieldDescribedBy, INPUT_CLASS } from "@/components/field";
+import { errorCountTitle, Notice } from "@/components/notice";
 
 // パスワードの再設定の申し込みのフォーム(SCR-026)。loginPath は、戻り先のログインのページである(page.tsx)。
 // 受け付けたときは、メールアドレスが登録されているかによらず、同じ表示にする(FR-152)。
@@ -46,29 +47,37 @@ export function PasswordResetRequestForm({ loginPath }: { loginPath: string }) {
   }
 
   const emailError = state.status === "invalid";
+  // 空のまま送られたときは、形の誤りではなく「入力してください」と示す(議事録_2026_1219)
+  const emailErrorText = emailError
+    ? email.trim() === ""
+      ? "メールアドレスを入力してください。"
+      : "メールアドレスの形が正しくありません。"
+    : undefined;
 
   return (
-    <form action={formAction} className="mt-6 space-y-5" noValidate>
+    <form action={formAction} className="mt-6 space-y-6" noValidate>
+      {emailError && (
+        <Notice
+          kind="error"
+          title={errorCountTitle(1, { allMissing: email.trim() === "" })}
+        />
+      )}
       {state.status === "rejected" && (
-        <p
-          role="alert"
-          className="rounded-input border border-error bg-error-surface p-3 text-error"
-        >
+        <Notice kind="error">
           送信を受け付けられませんでした。時間をおいて、もう一度お試しください。
-        </p>
+        </Notice>
       )}
 
       <p>
         登録したメールアドレスを入れてください。パスワードを再設定するリンクを、メールで送ります。
       </p>
 
-      <div className="space-y-1">
-        <label
-          htmlFor="password-reset-email"
-          className="block text-card font-bold"
-        >
-          メールアドレス
-        </label>
+      <Field
+        id="password-reset-email"
+        label="メールアドレス"
+        required
+        error={emailErrorText}
+      >
         <input
           id="password-reset-email"
           name="email"
@@ -79,20 +88,12 @@ export function PasswordResetRequestForm({ loginPath }: { loginPath: string }) {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           aria-invalid={emailError}
-          aria-describedby={
-            emailError ? "password-reset-email-error" : undefined
-          }
+          aria-describedby={fieldDescribedBy("password-reset-email", {
+            error: emailErrorText,
+          })}
           className={INPUT_CLASS}
         />
-        {emailError && (
-          <p
-            id="password-reset-email-error"
-            className="text-note font-bold text-error"
-          >
-            メールアドレスの形が正しくありません。
-          </p>
-        )}
-      </div>
+      </Field>
 
       <button
         type="submit"

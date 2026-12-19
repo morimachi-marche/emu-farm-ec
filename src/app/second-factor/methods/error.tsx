@@ -11,7 +11,7 @@ export default function SecondFactorMethodsError({
   retry: () => void;
 }) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="font-heading text-title">2段階認証の手段</h1>
       <p role="alert" className="mt-6">
         送信できませんでした。時間をおいて、もう一度お試しください。

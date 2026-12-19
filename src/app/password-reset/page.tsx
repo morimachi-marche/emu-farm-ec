@@ -17,7 +17,7 @@ export default function PasswordResetPage({
   searchParams,
 }: PageProps<"/password-reset">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="font-heading text-title">パスワードの再設定</h1>
       {/* 戻り先は、求めのたびに変わるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>

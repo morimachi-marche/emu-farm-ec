@@ -9,7 +9,14 @@ import { submitConsent } from "./actions";
 import { InvitationMessage } from "./invitation-message";
 import { type ConsentFormError, initialConsentFormState } from "./state";
 import { buttonClass } from "@/components/button";
-import { INPUT_CLASS } from "@/components/field";
+import { Checkbox } from "@/components/choice";
+import {
+  Field,
+  FieldError,
+  fieldDescribedBy,
+  INPUT_CLASS,
+} from "@/components/field";
+import { errorCountTitle, Notice } from "@/components/notice";
 
 // 招待への同意のフォーム(SCR-032。FR-002、FR-003、FR-212、FR-255)。リンクの値を hidden に入れ、入口を呼ぶ(AUTH-017)。
 // hasMember は、ページを開いたときに、招待されたメールアドレスの会員がいたかである。いないときだけ、パスワードを決める欄と、
@@ -50,9 +57,29 @@ export function ConsentForm({
     (error) => error === "password_too_short" || error === "password_too_long",
   );
   const termsError = errors.includes("terms_not_agreed");
+  // 空のまま送られたパスワードは、「入力してください」と示す(議事録_2026_1219)
+  const passwordMissing = passwordErrors.length > 0 && password === "";
+  const passwordHint = `${passwordMinLength}文字以上にしてください。`;
+  const passwordErrorText =
+    passwordErrors.length > 0
+      ? passwordMissing
+        ? "パスワードを入力してください。"
+        : passwordErrors.map((error) => errorMessage(error)).join("")
+      : undefined;
+  const errorCount = [passwordErrors.length > 0, termsError].filter(
+    Boolean,
+  ).length;
 
   return (
-    <form action={formAction} className="mt-6 space-y-5" noValidate>
+    <form action={formAction} className="mt-6 space-y-6" noValidate>
+      {errorCount > 0 && (
+        <Notice
+          kind="error"
+          title={errorCountTitle(errorCount, {
+            allMissing: passwordErrors.length === 0 || passwordMissing,
+          })}
+        />
+      )}
       <input type="hidden" name="token" value={token} />
       <input type="hidden" name="newMember" value={String(!hasMember)} />
 
@@ -73,13 +100,13 @@ export function ConsentForm({
       </div>
 
       {!hasMember && (
-        <div className="space-y-1">
-          <label
-            htmlFor="producer-consent-password"
-            className="block text-card font-bold"
-          >
-            パスワード
-          </label>
+        <Field
+          id="producer-consent-password"
+          label="パスワード"
+          required
+          hint={passwordHint}
+          error={passwordErrorText}
+        >
           <PasswordInput
             id="producer-consent-password"
             name="password"
@@ -88,98 +115,76 @@ export function ConsentForm({
             value={password}
             onChange={(event) => setPassword(event.target.value)}
             aria-invalid={passwordErrors.length > 0}
-            aria-describedby={
-              passwordErrors.length > 0
-                ? "producer-consent-password-hint producer-consent-password-error"
-                : "producer-consent-password-hint"
-            }
+            aria-describedby={fieldDescribedBy("producer-consent-password", {
+              hint: passwordHint,
+              error: passwordErrorText,
+            })}
             className={INPUT_CLASS}
           />
-          <p
-            id="producer-consent-password-hint"
-            className="text-note text-text-muted"
-          >
-            {passwordMinLength}文字以上にしてください。
-          </p>
-          {passwordErrors.length > 0 && (
-            <p
-              id="producer-consent-password-error"
-              className="text-note font-bold text-error"
-            >
-              {passwordErrors.map((error) => errorMessage(error)).join("")}
-            </p>
-          )}
-        </div>
+        </Field>
       )}
 
-      <div className="space-y-2">
+      <div>
         {!hasMember && (
-          <div className="flex items-start gap-2">
-            <input
-              id="producer-consent-agreedToBuyerTerms"
-              name="agreedToBuyerTerms"
-              type="checkbox"
-              required
-              checked={agreedToBuyerTerms}
-              onChange={(event) => setAgreedToBuyerTerms(event.target.checked)}
-              aria-invalid={termsError && !agreedToBuyerTerms}
-              aria-describedby={
-                termsError ? "producer-consent-terms-error" : undefined
-              }
-              className="mt-1 size-5 shrink-0 accent-brand"
-            />
-            <label htmlFor="producer-consent-agreedToBuyerTerms">
-              <Link
-                href="/terms"
-                target="_blank"
-                className="text-brand underline hover:text-brand-dark"
-              >
-                利用規約(購入者向け)
-              </Link>
-              と
-              <Link
-                href="/privacy"
-                target="_blank"
-                className="text-brand underline hover:text-brand-dark"
-              >
-                プライバシーポリシー
-              </Link>
-              に同意する
-            </label>
-          </div>
-        )}
-        <div className="flex items-start gap-2">
-          <input
-            id="producer-consent-agreedToProducerTerms"
-            name="agreedToProducerTerms"
-            type="checkbox"
+          <Checkbox
+            id="producer-consent-agreedToBuyerTerms"
+            name="agreedToBuyerTerms"
             required
-            checked={agreedToProducerTerms}
-            onChange={(event) => setAgreedToProducerTerms(event.target.checked)}
-            aria-invalid={termsError && !agreedToProducerTerms}
+            checked={agreedToBuyerTerms}
+            onChange={(event) => setAgreedToBuyerTerms(event.target.checked)}
+            error={termsError && !agreedToBuyerTerms}
             aria-describedby={
               termsError ? "producer-consent-terms-error" : undefined
             }
-            className="mt-1 size-5 shrink-0 accent-brand"
+            label={
+              <>
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  className="text-brand underline hover:text-brand-dark"
+                >
+                  利用規約(購入者向け)
+                </Link>
+                と
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  className="text-brand underline hover:text-brand-dark"
+                >
+                  プライバシーポリシー
+                </Link>
+                に同意する
+              </>
+            }
           />
-          <label htmlFor="producer-consent-agreedToProducerTerms">
-            <Link
-              href="/producer-terms"
-              target="_blank"
-              className="text-brand underline hover:text-brand-dark"
-            >
-              利用規約(森びと向け)
-            </Link>
-            に同意する
-          </label>
-        </div>
+        )}
+        <Checkbox
+          id="producer-consent-agreedToProducerTerms"
+          name="agreedToProducerTerms"
+          required
+          checked={agreedToProducerTerms}
+          onChange={(event) => setAgreedToProducerTerms(event.target.checked)}
+          error={termsError && !agreedToProducerTerms}
+          aria-describedby={
+            termsError ? "producer-consent-terms-error" : undefined
+          }
+          label={
+            <>
+              <Link
+                href="/producer-terms"
+                target="_blank"
+                className="text-brand underline hover:text-brand-dark"
+              >
+                利用規約(森びと向け)
+              </Link>
+              に同意する
+            </>
+          }
+        />
         {termsError && (
-          <p
-            id="producer-consent-terms-error"
-            className="text-note font-bold text-error"
-          >
+          <FieldError id="producer-consent-terms-error">
             {errorMessage("terms_not_agreed")}
-          </p>
+          </FieldError>
         )}
       </div>
 

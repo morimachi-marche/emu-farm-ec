@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 // ログインのあとに戻るページは、/login?next=… で受け取る。このサイトの中のパスだけを受け付ける。
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="font-heading text-title">ログイン</h1>
       {/* 戻るページは、求めのたびに変わるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
