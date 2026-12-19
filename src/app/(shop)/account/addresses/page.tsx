@@ -24,7 +24,7 @@ export default function AddressesPage({
   searchParams,
 }: PageProps<"/account/addresses">) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form-wide flex-1 px-4 py-8">
       <h1 className="font-heading text-title">送り先の住所</h1>
       <AccountNav current={ADDRESSES_PATH} />
       {/* ログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}

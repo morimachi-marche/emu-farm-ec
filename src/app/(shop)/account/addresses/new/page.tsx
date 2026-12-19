@@ -17,7 +17,7 @@ const path = `${ADDRESSES_PATH}/new`;
 // 送り先の住所(SCR-030)の追加。最初の1つのときだけ、「いつもの送り先にする」に、はじめからチェックを入れる。
 export default function NewAddressPage() {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form-wide flex-1 px-4 py-8">
       <h1 className="font-heading text-title">送り先を追加する</h1>
       <Suspense>
         <NewAddress />

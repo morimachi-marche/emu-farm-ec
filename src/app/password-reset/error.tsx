@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/button";
 // サーバーの処理が失敗したときに出る。ブラウザからは、どの場合かを見分けられないため、どの場合にも合う文にする。
 export default function PasswordResetError({ retry }: { retry: () => void }) {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="font-heading text-title">パスワードの再設定</h1>
       <p role="alert" className="mt-6">
         送信できませんでした。時間をおいて、もう一度お試しください。

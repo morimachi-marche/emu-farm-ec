@@ -96,6 +96,7 @@ export function AddressForm({
         hint="7桁の数字。ハイフンは、あってもなくてもかまいません。"
         autoComplete="postal-code"
         inputMode="numeric"
+        widthClass="tablet:max-w-field-postal"
         values={values}
         errors={errors}
         onChange={update}
@@ -122,7 +123,7 @@ export function AddressForm({
           aria-describedby={fieldDescribedBy(`${idPrefix}-prefectureCode`, {
             error: errors.prefectureCode,
           })}
-          className={INPUT_CLASS}
+          className={`${INPUT_CLASS} tablet:max-w-field-prefecture`}
         >
           <option value="">選んでください</option>
           {limits.prefectures.map((name, index) => (
@@ -161,6 +162,7 @@ export function AddressForm({
         hint="ハイフンは、あってもなくてもかまいません。"
         autoComplete="tel-national"
         inputMode="tel"
+        widthClass="tablet:max-w-field-phone"
         values={values}
         errors={errors}
         onChange={update}
@@ -204,6 +206,7 @@ function TextField({
   inputMode,
   maxLength,
   optional = false,
+  widthClass,
   values,
   errors,
   onChange,
@@ -216,6 +219,8 @@ function TextField({
   inputMode?: "numeric" | "tel";
   maxLength?: number;
   optional?: boolean;
+  // 短い値の欄を、中身の長さに合わせて狭くするクラス(globals.css の「フォームの幅」)
+  widthClass?: string;
   values: MemberAddressInput;
   errors: Partial<Record<MemberAddressField, MemberAddressError>>;
   onChange: (key: TextFieldKey, value: string) => void;
@@ -243,7 +248,7 @@ function TextField({
         onChange={(event) => onChange(field, event.target.value)}
         aria-invalid={error !== undefined}
         aria-describedby={fieldDescribedBy(id, { hint, error: errorText })}
-        className={INPUT_CLASS}
+        className={`${INPUT_CLASS} ${widthClass ?? ""}`}
       />
     </Field>
   );

@@ -22,7 +22,7 @@ const path = "/account/orders";
 // ((shop)/layout.tsx)、リンクは、ログインのあとに最初に移るこのページに置く。役割は、求めのたびにデータベースで確かめる(AUTH-030)。
 export default function OrdersPage() {
   return (
-    <main className="mx-auto w-full max-w-md flex-1 px-4 py-8">
+    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
       <h1 className="font-heading text-title">注文の履歴</h1>
       <AccountNav current={path} />
       {/* ログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}
