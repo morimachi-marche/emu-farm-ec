@@ -70,12 +70,15 @@ export function RadioGroup({
       .join(" ") || undefined;
   return (
     <fieldset
+      aria-labelledby={`${id}-legend`}
       aria-describedby={describedBy}
       aria-invalid={error ? true : undefined}
       className="flex flex-col gap-1.5"
     >
+      {/* まとまりの名前は、legend の文字だけにする(aria-labelledby)。「必須」の札が名前に混ざらないようにするため。
+          legend は fieldset の最初に置く決まりがあるため、札は Field と違い legend の中に残す。 */}
       <legend className="mb-1.5 flex items-center gap-2 text-card font-bold">
-        {legend}
+        <span id={`${id}-legend`}>{legend}</span>
         {required ? <RequiredBadge /> : null}
       </legend>
       {hint ? (
