@@ -51,6 +51,14 @@ test("Stripe のアカウントがまだない生産者は、注文の履歴か�
   await expect(
     visibleMain(page).getByText("売上の受け取りの登録を準備しています。"),
   ).toBeVisible();
+  // 森びとの画面のページの下には、利用規約と、利用規約(販売者向け)を置く(SCR-059)。
+  const footer = page.getByRole("navigation", { name: "このサイトについて" });
+  await expect(
+    footer.getByRole("link", { name: "利用規約", exact: true }),
+  ).toHaveAttribute("href", "/terms");
+  await expect(
+    footer.getByRole("link", { name: "利用規約(販売者向け)" }),
+  ).toHaveAttribute("href", "/producer-terms");
 
   // 枠のリンクから、受け取りの登録に移れる。用意するものの案内があり、部品の代わりに準備中と示す。
   const nav = page.getByRole("navigation", { name: "森びとの画面" });
