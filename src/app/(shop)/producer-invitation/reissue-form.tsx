@@ -6,6 +6,7 @@ import { submitReissue } from "./actions";
 import { InvitationMessage } from "./invitation-message";
 import { initialReissueFormState } from "./state";
 import { buttonClass } from "@/components/button";
+import { Notice } from "@/components/notice";
 
 // 期限の過ぎたリンクのページの、新しいリンクを送らせるフォーム(SCR-032。FR-229)。
 // メールアドレスは入れさせず、リンクの値を hidden に入れて送る。新しいリンクは、招待されたメールアドレスにだけ届く。
@@ -49,12 +50,9 @@ export function ReissueForm({ token }: { token: string }) {
           <form action={formAction} className="mt-6 space-y-3">
             <input type="hidden" name="token" value={token} />
             {state.status === "rejected" && (
-              <p
-                role="alert"
-                className="rounded-input border border-error bg-error-surface p-3 text-error"
-              >
+              <Notice kind="error">
                 送信を受け付けられませんでした。時間をおいて、もう一度お試しください。
-              </p>
+              </Notice>
             )}
             <button
               type="submit"

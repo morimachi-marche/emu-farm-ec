@@ -5,6 +5,7 @@ import { requirePendingSecondFactor } from "@/lib/current-login";
 
 import { SecondFactorCodeForm } from "./code-form";
 import { PendingLogoutButton } from "./logout-button";
+import { Notice } from "@/components/notice";
 
 export const metadata: Metadata = {
   title: "2段階認証の確認",
@@ -40,12 +41,9 @@ async function SecondFactor({
     return (
       <>
         {link === "failed" ? (
-          <p
-            role="alert"
-            className="mt-6 rounded-input border border-error bg-error-surface p-3 text-error"
-          >
+          <Notice kind="error" className="mt-6">
             認証アプリを登録するためのメールを送れませんでした。ログアウトして、もう一度ログインしてください。
-          </p>
+          </Notice>
         ) : (
           <div className="mt-6 space-y-3">
             <p>

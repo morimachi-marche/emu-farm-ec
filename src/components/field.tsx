@@ -13,9 +13,14 @@ export const INPUT_CLASS =
   "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-info " +
   "aria-invalid:border-2 aria-invalid:border-error disabled:bg-surface-muted disabled:text-text-muted";
 
+// 「必須」の札は、見た目だけに出す。読み上げでは、欄の required が「必須」を伝えるため、札は読ませない
+// (欄の名前に「必須」が混ざらないようにするためでもある)。
 export function RequiredBadge() {
   return (
-    <span className="inline-flex items-center rounded-full bg-error px-2 text-note leading-normal font-bold text-white">
+    <span
+      aria-hidden="true"
+      className="inline-flex items-center rounded-full bg-error px-2 text-note leading-normal font-bold text-white"
+    >
       必須
     </span>
   );

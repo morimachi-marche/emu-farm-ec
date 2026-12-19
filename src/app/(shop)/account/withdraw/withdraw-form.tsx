@@ -6,7 +6,8 @@ import { PasswordInput } from "@/components/password-input";
 
 import { submitWithdrawal } from "./actions";
 import { initialWithdrawalFormState, type WithdrawalFormState } from "./state";
-import { INPUT_CLASS } from "@/components/field";
+import { Field, fieldDescribedBy, INPUT_CLASS } from "@/components/field";
+import { errorCountTitle, Notice } from "@/components/notice";
 import { buttonClass } from "@/components/button";
 
 // 退会のフォーム(SCR-031)。退会の前に、パスワードを入れ直してもらう(AUTH-045)。
@@ -17,33 +18,34 @@ export function WithdrawForm() {
     initialWithdrawalFormState,
   );
   const message = alertMessage(state);
+  // invalid は、パスワードが空のときだけ返る
+  const passwordMissing = state.status === "invalid";
 
   return (
-    <form action={formAction} className="mt-6 space-y-5" noValidate>
-      {message && (
-        <p
-          role="alert"
-          className="rounded-input border border-error bg-error-surface p-3 text-error"
-        >
-          {message}
-        </p>
+    <form action={formAction} className="mt-6 space-y-6" noValidate>
+      {passwordMissing && (
+        <Notice kind="error" title={errorCountTitle(1, { allMissing: true })} />
       )}
+      {message && <Notice kind="error">{message}</Notice>}
 
-      <div className="space-y-1">
-        <label
-          htmlFor="withdraw-password"
-          className="block text-card font-bold"
-        >
-          パスワード
-        </label>
+      <Field
+        id="withdraw-password"
+        label="パスワード"
+        required
+        error={passwordMissing ? "パスワードを入力してください。" : undefined}
+      >
         <PasswordInput
           id="withdraw-password"
           name="password"
           autoComplete="current-password"
           required
+          aria-invalid={passwordMissing || undefined}
+          aria-describedby={fieldDescribedBy("withdraw-password", {
+            error: passwordMissing,
+          })}
           className={INPUT_CLASS}
         />
-      </div>
+      </Field>
 
       <button
         type="submit"
@@ -61,7 +63,8 @@ function alertMessage(state: WithdrawalFormState): string | null {
     case "idle":
       return null;
     case "invalid":
-      return "パスワードを入れてください。";
+      // 空のまま送られたパスワードは、画面の上の帯と欄の下で示す
+      return null;
     case "failed":
       return "パスワードが正しくありません。";
     case "locked":

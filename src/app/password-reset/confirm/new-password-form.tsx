@@ -12,7 +12,8 @@ import {
   type NewPasswordFormState,
 } from "./state";
 import { buttonClass } from "@/components/button";
-import { INPUT_CLASS } from "@/components/field";
+import { Field, fieldDescribedBy, INPUT_CLASS } from "@/components/field";
+import { errorCountTitle, Notice } from "@/components/notice";
 
 // 新しいパスワードを決めるフォーム(SCR-027)。リンクの値を hidden に入れ、入口を呼ぶ(AUTH-017)。
 // linkStatus は、ページを開いたときのリンクの状態である。使えないリンクでは、フォームを出さない。
@@ -85,46 +86,42 @@ export function NewPasswordForm({
     case "idle":
     case "invalid": {
       const error = state.status === "invalid" ? state.error : null;
+      const passwordHint = `${passwordMinLength}文字以上にしてください。`;
+      const errorText =
+        error === null
+          ? undefined
+          : error === "password_too_short"
+            ? "パスワードが短すぎます。"
+            : "パスワードが長すぎます。短くしてください。";
       return (
-        <form action={formAction} className="mt-6 space-y-5" noValidate>
+        <form action={formAction} className="mt-6 space-y-6" noValidate>
+          {errorText && (
+            <Notice
+              kind="error"
+              title={errorCountTitle(1, { allMissing: false })}
+            />
+          )}
           <input type="hidden" name="token" value={token} />
-          <div className="space-y-1">
-            <label
-              htmlFor="new-password-password"
-              className="block text-card font-bold"
-            >
-              新しいパスワード
-            </label>
+          <Field
+            id="new-password-password"
+            label="新しいパスワード"
+            required
+            hint={passwordHint}
+            error={errorText}
+          >
             <PasswordInput
               id="new-password-password"
               name="password"
               autoComplete="new-password"
               required
               aria-invalid={error !== null}
-              aria-describedby={
-                error
-                  ? "new-password-password-hint new-password-password-error"
-                  : "new-password-password-hint"
-              }
+              aria-describedby={fieldDescribedBy("new-password-password", {
+                hint: passwordHint,
+                error: errorText,
+              })}
               className={INPUT_CLASS}
             />
-            <p
-              id="new-password-password-hint"
-              className="text-note text-text-muted"
-            >
-              {passwordMinLength}文字以上にしてください。
-            </p>
-            {error && (
-              <p
-                id="new-password-password-error"
-                className="text-note font-bold text-error"
-              >
-                {error === "password_too_short"
-                  ? "パスワードが短すぎます。"
-                  : "パスワードが長すぎます。短くしてください。"}
-              </p>
-            )}
-          </div>
+          </Field>
           <button
             type="submit"
             disabled={pending}

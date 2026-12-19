@@ -12,7 +12,9 @@ import type {
 import { saveAddress } from "./actions";
 import { ADDRESSES_PATH, initialAddressFormState } from "./state";
 import { buttonClass } from "@/components/button";
-import { INPUT_CLASS } from "@/components/field";
+import { Checkbox } from "@/components/choice";
+import { Field, fieldDescribedBy, INPUT_CLASS } from "@/components/field";
+import { errorCountTitle, Notice } from "@/components/notice";
 
 // 送り先の住所の保存と更新のフォーム(SCR-030)。
 // 入力は、状態(useState)で持つ。誤りを返したときに、入れた値を消さないためである。
@@ -47,6 +49,7 @@ export function AddressForm({
   const [values, setValues] = useState<MemberAddressInput>(returned ?? initial);
   const errors = state.status === "invalid" ? state.errors : {};
   const idPrefix = `address-${addressId ?? "new"}`;
+  const errorKinds = Object.values(errors);
 
   function update<K extends keyof MemberAddressInput>(
     key: K,
@@ -56,22 +59,24 @@ export function AddressForm({
   }
 
   return (
-    <form action={formAction} className="mt-6 space-y-5" noValidate>
+    <form action={formAction} className="mt-6 space-y-6" noValidate>
+      {errorKinds.length > 0 && (
+        <Notice
+          kind="error"
+          title={errorCountTitle(errorKinds.length, {
+            allMissing: errorKinds.every((error) => error === "required"),
+          })}
+        />
+      )}
       {state.status === "limit_reached" && (
-        <p
-          role="alert"
-          className="rounded-input border border-error bg-error-surface p-3 text-error"
-        >
+        <Notice kind="error">
           保存できるのは20件までです。使わない送り先を消してから、保存してください。
-        </p>
+        </Notice>
       )}
       {state.status === "not_found" && (
-        <p
-          role="alert"
-          className="rounded-input border border-error bg-error-surface p-3 text-error"
-        >
+        <Notice kind="error">
           この送り先は見つかりません。ほかの画面で消された可能性があります。
-        </p>
+        </Notice>
       )}
 
       <TextField
@@ -96,13 +101,16 @@ export function AddressForm({
         onChange={update}
       />
 
-      <div className="space-y-1">
-        <label
-          htmlFor={`${idPrefix}-prefectureCode`}
-          className="block text-card font-bold"
-        >
-          都道府県
-        </label>
+      <Field
+        id={`${idPrefix}-prefectureCode`}
+        label="都道府県"
+        required
+        error={
+          errors.prefectureCode
+            ? errorMessage(errors.prefectureCode)
+            : undefined
+        }
+      >
         <select
           id={`${idPrefix}-prefectureCode`}
           name="prefectureCode"
@@ -111,11 +119,9 @@ export function AddressForm({
           value={values.prefectureCode}
           onChange={(event) => update("prefectureCode", event.target.value)}
           aria-invalid={errors.prefectureCode !== undefined}
-          aria-describedby={
-            errors.prefectureCode
-              ? `${idPrefix}-prefectureCode-error`
-              : undefined
-          }
+          aria-describedby={fieldDescribedBy(`${idPrefix}-prefectureCode`, {
+            error: errors.prefectureCode,
+          })}
           className={INPUT_CLASS}
         >
           <option value="">選んでください</option>
@@ -125,15 +131,7 @@ export function AddressForm({
             </option>
           ))}
         </select>
-        {errors.prefectureCode && (
-          <p
-            id={`${idPrefix}-prefectureCode-error`}
-            className="text-note font-bold text-error"
-          >
-            {errorMessage(errors.prefectureCode)}
-          </p>
-        )}
-      </div>
+      </Field>
 
       <TextField
         idPrefix={idPrefix}
@@ -168,17 +166,13 @@ export function AddressForm({
         onChange={update}
       />
 
-      <div className="flex items-center gap-2">
-        <input
-          id={`${idPrefix}-makeDefault`}
-          name="makeDefault"
-          type="checkbox"
-          checked={values.makeDefault}
-          onChange={(event) => update("makeDefault", event.target.checked)}
-          className="size-5 accent-brand"
-        />
-        <label htmlFor={`${idPrefix}-makeDefault`}>いつもの送り先にする</label>
-      </div>
+      <Checkbox
+        id={`${idPrefix}-makeDefault`}
+        name="makeDefault"
+        checked={values.makeDefault}
+        onChange={(event) => update("makeDefault", event.target.checked)}
+        label="いつもの送り先にする"
+      />
 
       <button
         type="submit"
@@ -228,14 +222,15 @@ function TextField({
 }) {
   const id = `${idPrefix}-${field}`;
   const error = errors[field];
-  const describedBy = [hint ? `${id}-hint` : "", error ? `${id}-error` : ""]
-    .filter(Boolean)
-    .join(" ");
+  const errorText = error ? errorMessage(error) : undefined;
   return (
-    <div className="space-y-1">
-      <label htmlFor={id} className="block text-card font-bold">
-        {label}
-      </label>
+    <Field
+      id={id}
+      label={label}
+      required={!optional}
+      hint={hint}
+      error={errorText}
+    >
       <input
         id={id}
         name={field}
@@ -247,20 +242,10 @@ function TextField({
         value={values[field]}
         onChange={(event) => onChange(field, event.target.value)}
         aria-invalid={error !== undefined}
-        aria-describedby={describedBy || undefined}
+        aria-describedby={fieldDescribedBy(id, { hint, error: errorText })}
         className={INPUT_CLASS}
       />
-      {hint && (
-        <p id={`${id}-hint`} className="text-note text-text-muted">
-          {hint}
-        </p>
-      )}
-      {error && (
-        <p id={`${id}-error`} className="text-note font-bold text-error">
-          {errorMessage(error)}
-        </p>
-      )}
-    </div>
+    </Field>
   );
 }
 

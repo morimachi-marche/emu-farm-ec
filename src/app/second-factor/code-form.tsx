@@ -10,7 +10,8 @@ import {
   type SecondFactorCodeFormState,
 } from "./state";
 import { buttonClass } from "@/components/button";
-import { INPUT_CLASS } from "@/components/field";
+import { Field, INPUT_CLASS } from "@/components/field";
+import { Notice } from "@/components/notice";
 
 // 2段階認証の確認のフォーム(SCR-025)。認証アプリに表示された6桁のコードを入れる(基本設計書の AUTH-022)。
 // next は、2段階目を終えたあとに戻るページである(会員だけ)。
@@ -28,26 +29,17 @@ export function SecondFactorCodeForm({ next }: { next: string }) {
   }
 
   return (
-    <form action={formAction} className="mt-6 space-y-5" noValidate>
+    <form action={formAction} className="mt-6 space-y-6" noValidate>
       <ScriptedMarker />
-      {message && (
-        <p
-          role="alert"
-          className="rounded-input border border-error bg-error-surface p-3 text-error"
-        >
-          {message}
-        </p>
-      )}
+      {message && <Notice kind="error">{message}</Notice>}
 
       <input type="hidden" name="next" value={next} />
 
-      <div className="space-y-1">
-        <label
-          htmlFor="second-factor-code"
-          className="block text-card font-bold"
-        >
-          認証アプリに表示されている6桁のコード
-        </label>
+      <Field
+        id="second-factor-code"
+        label="認証アプリに表示されている6桁のコード"
+        required
+      >
         <input
           id="second-factor-code"
           name="code"
@@ -57,7 +49,7 @@ export function SecondFactorCodeForm({ next }: { next: string }) {
           required
           className={`${INPUT_CLASS} tracking-widest`}
         />
-      </div>
+      </Field>
 
       <button
         type="submit"
