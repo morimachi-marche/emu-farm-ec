@@ -17,7 +17,8 @@ import {
   SHIPPING_RATES_RESULTS,
   type ShippingRatesResult,
 } from "./state";
-import { BackLink } from "@/components/text-link";
+import { BackLink, TEXT_LINK_CLASS } from "@/components/text-link";
+import { Notice } from "@/components/notice";
 
 export const metadata: Metadata = {
   title: "運賃表の取り込み",
@@ -32,7 +33,7 @@ export default function ShippingRatesAdminPage({
 }: PageProps<"/admin/shipping-rates">) {
   return (
     <main className="mx-auto w-full max-w-content flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">運賃表の取り込み</h1>
+      <h1 className="font-heading text-title">運賃表の取り込み</h1>
       <p className="mt-4">
         <BackLink href={ADMIN_HOME_PATH}>管理者の画面に戻る</BackLink>
       </p>
@@ -59,26 +60,29 @@ async function ShippingRatesAdmin({
     <>
       {shown &&
         (shown === "imported" ? (
-          <p role="status" className="mt-6 rounded bg-green-50 p-3">
+          <p
+            role="status"
+            className="mt-6 rounded-input border border-brand bg-brand-surface p-3"
+          >
             {SHIPPING_RATES_RESULTS[shown]}
           </p>
         ) : (
-          <p role="alert" className="mt-6 rounded bg-red-50 p-3 text-red-800">
+          <Notice kind="error" className="mt-6">
             {SHIPPING_RATES_RESULTS[shown]}
-          </p>
+          </Notice>
         ))}
 
       <section aria-labelledby="current-heading" className="mt-6">
-        <h2 id="current-heading" className="text-xl font-semibold">
+        <h2 id="current-heading" className="font-heading text-heading">
           今の運賃表
         </h2>
         <dl className="mt-2 space-y-1">
           <div>
-            <dt className="inline font-semibold">いつ確かめた運賃か: </dt>
+            <dt className="inline font-bold">いつ確かめた運賃か: </dt>
             <dd className="inline">{table.checkedOn}</dd>
           </div>
           <div>
-            <dt className="inline font-semibold">取り込んだ日時: </dt>
+            <dt className="inline font-bold">取り込んだ日時: </dt>
             <dd className="inline">{formatDateTime(table.importedAt)}</dd>
           </div>
         </dl>
@@ -87,7 +91,7 @@ async function ShippingRatesAdmin({
           <a
             href={SHIPPING_RATES_DOWNLOAD_PATH}
             download
-            className="text-blue-700 underline"
+            className={TEXT_LINK_CLASS}
           >
             今の運賃表を CSV でダウンロードする
           </a>
@@ -95,7 +99,7 @@ async function ShippingRatesAdmin({
       </section>
 
       <section aria-labelledby="import-heading" className="mt-8">
-        <h2 id="import-heading" className="text-xl font-semibold">
+        <h2 id="import-heading" className="font-heading text-heading">
           CSV を取り込む
         </h2>
         <p className="mt-2">

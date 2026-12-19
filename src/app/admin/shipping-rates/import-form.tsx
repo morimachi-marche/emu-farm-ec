@@ -3,8 +3,10 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { buttonClass } from "@/components/button";
 import { DateInput, Field, fieldDescribedBy } from "@/components/field";
 import { FileInput } from "@/components/file-input";
+import { Notice } from "@/components/notice";
 
 import { previewShippingRates, submitShippingRateImport } from "./actions";
 import {
@@ -44,7 +46,7 @@ export function ShippingRatesImportForm({
     <>
       <form action={formAction} className="mt-4 space-y-4" noValidate>
         <div>
-          <label htmlFor="shipping-rates-file" className="block font-semibold">
+          <label htmlFor="shipping-rates-file" className="block font-bold">
             CSV のファイル
           </label>
           <FileInput
@@ -78,24 +80,26 @@ export function ShippingRatesImportForm({
         </Field>
         {(state.status === "invalid_file" ||
           state.status === "invalid_checked_on") && (
-          <p role="alert" className="text-red-700">
+          <Notice kind="error">
             {SHIPPING_RATES_PREVIEW_MESSAGES[state.status]}
-          </p>
+          </Notice>
         )}
         {state.status === "invalid_csv" && (
-          <div role="alert" className="text-red-700">
-            <p>ファイルの中身が、運賃表の形に合いません。</p>
-            <ul className="mt-1 list-disc pl-5">
+          <Notice
+            kind="error"
+            title="ファイルの中身が、運賃表の形に合いません。"
+          >
+            <ul className="list-disc pl-5">
               {state.errors.map((error) => (
                 <li key={error}>{error}</li>
               ))}
             </ul>
-          </div>
+          </Notice>
         )}
         <button
           type="submit"
           disabled={pending}
-          className="w-full rounded border border-gray-900 px-4 py-3 font-semibold disabled:opacity-50"
+          className={buttonClass({ variant: "outline", fullWidth: true })}
         >
           中身を確かめる
         </button>
@@ -108,7 +112,7 @@ export function ShippingRatesImportForm({
         >
           <h2
             id="shipping-rates-preview-heading"
-            className="text-xl font-semibold"
+            className="font-heading text-heading"
           >
             取り込む運賃表
           </h2>
@@ -215,7 +219,7 @@ function ImportButton() {
     <button
       type="submit"
       disabled={pending}
-      className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+      className={buttonClass({ fullWidth: true })}
     >
       この運賃表を取り込む
     </button>

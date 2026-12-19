@@ -74,7 +74,7 @@ test("スタッフが、生産者の2段階認証の手段の登録をすべて�
     page.getByRole("definition").filter({ hasText: producer.email }),
   ).toBeVisible();
   await page
-    .getByRole("link", { name: "消さずに、生産者の詳細に戻る" })
+    .getByRole("link", { name: "消さずに、森びとの詳細に戻る" })
     .click();
   await expect(page).toHaveURL(
     new RegExp(`/admin/producers/${producer.producerId}$`),
@@ -139,7 +139,7 @@ test("役割が外れた生産者と、記録にない生産者では、手段�
   await page.goto(`/admin/producers/${removed.producerId}`);
   await expect(
     visibleMain(page).getByText(
-      "役割が外れた生産者の、2段階認証の手段の登録は消せません。",
+      "役割が外れた森びとの、2段階認証の手段の登録は消せません。",
     ),
   ).toBeVisible();
   await expect(
@@ -152,7 +152,7 @@ test("役割が外れた生産者と、記録にない生産者では、手段�
   );
   await expect(
     page.getByRole("alert").filter({
-      hasText: "役割が外れた生産者の、2段階認証の手段の登録は消せません。",
+      hasText: "役割が外れた森びとの、2段階認証の手段の登録は消せません。",
     }),
   ).toBeVisible();
   await expect(
@@ -163,7 +163,7 @@ test("役割が外れた生産者と、記録にない生産者では、手段�
     "/admin/producers/00000000-0000-4000-8000-000000000000/second-factors/remove",
   );
   await expect(
-    page.getByRole("alert").filter({ hasText: "この生産者は見つかりません。" }),
+    page.getByRole("alert").filter({ hasText: "この森びとは見つかりません。" }),
   ).toBeVisible();
   await expect(
     page.getByRole("button", { name: removeButton, exact: true }),

@@ -4,6 +4,8 @@ import { useActionState } from "react";
 
 import { FEE_RATE_MESSAGES, initialFeeRateFormState } from "../state";
 import { submitFeeRate } from "./actions";
+import { buttonClass } from "@/components/button";
+import { Field, fieldDescribedBy, INPUT_CLASS } from "@/components/field";
 
 // アプリケーション手数料の率のフォーム(SCR-048。FR-015)。オーナーにだけ示す。
 // 誤りを返したときは、入れた率を入力欄に戻す。
@@ -23,10 +25,18 @@ export function FeeRateForm({
   return (
     <form action={formAction} className="mt-4 space-y-4" noValidate>
       <input type="hidden" name="producerId" value={producerId} />
-      <div>
-        <label htmlFor="producer-fee-percent" className="block font-semibold">
-          新しい率(%)
-        </label>
+      <Field
+        id="producer-fee-percent"
+        label="新しい率(%)"
+        required
+        hint="0以上100未満の数で、小数2桁まで入れられます。すでにある注文の手数料は、注文の時点の率のまま変わりません。"
+        // 送ったあとの結果は、読み上げで知らせる
+        error={
+          state.status !== "idle" ? (
+            <span role="alert">{FEE_RATE_MESSAGES[state.status]}</span>
+          ) : undefined
+        }
+      >
         <input
           // 誤りを返したときに、入れた値で作り直す。
           key={percent}
@@ -38,33 +48,17 @@ export function FeeRateForm({
           required
           defaultValue={percent}
           aria-invalid={state.status === "invalid_percent" || undefined}
-          aria-describedby={
-            state.status === "idle"
-              ? "producer-fee-percent-help"
-              : "producer-fee-percent-help producer-fee-percent-error"
-          }
-          className="mt-1 w-full rounded border border-gray-400 px-3 py-2"
+          aria-describedby={fieldDescribedBy("producer-fee-percent", {
+            hint: true,
+            error: state.status !== "idle",
+          })}
+          className={`${INPUT_CLASS} tablet:max-w-field-postal`}
         />
-        <p
-          id="producer-fee-percent-help"
-          className="mt-1 text-sm text-gray-600"
-        >
-          0以上100未満の数で、小数2桁まで入れられます。すでにある注文の手数料は、注文の時点の率のまま変わりません。
-        </p>
-        {state.status !== "idle" && (
-          <p
-            id="producer-fee-percent-error"
-            role="alert"
-            className="mt-1 text-red-700"
-          >
-            {FEE_RATE_MESSAGES[state.status]}
-          </p>
-        )}
-      </div>
+      </Field>
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         率を変える
       </button>

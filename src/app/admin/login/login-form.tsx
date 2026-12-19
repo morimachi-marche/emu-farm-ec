@@ -5,6 +5,10 @@ import { useActionState, useState } from "react";
 
 import { MoveAfterLogin, ScriptedMarker } from "@/components/move-after-login";
 import { PasswordInput } from "@/components/password-input";
+import { buttonClass } from "@/components/button";
+import { Field, INPUT_CLASS } from "@/components/field";
+import { Notice } from "@/components/notice";
+import { TEXT_LINK_CLASS } from "@/components/text-link";
 
 import { submitAdminLogin } from "./actions";
 import { type AdminLoginFormState, initialAdminLoginFormState } from "./state";
@@ -26,21 +30,11 @@ export function AdminLoginForm() {
   }
 
   return (
-    <form action={formAction} className="mt-6 space-y-5" noValidate>
+    <form action={formAction} className="mt-6 space-y-6" noValidate>
       <ScriptedMarker />
-      {message && (
-        <p
-          role="alert"
-          className="rounded border border-red-300 bg-red-50 p-3 text-red-800"
-        >
-          {message}
-        </p>
-      )}
+      {message && <Notice kind="error">{message}</Notice>}
 
-      <div className="space-y-1">
-        <label htmlFor="admin-login-email" className="block font-medium">
-          メールアドレス
-        </label>
+      <Field id="admin-login-email" label="メールアドレス" required>
         <input
           id="admin-login-email"
           name="email"
@@ -50,36 +44,30 @@ export function AdminLoginForm() {
           required
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         />
-      </div>
+      </Field>
 
-      <div className="space-y-1">
-        <label htmlFor="admin-login-password" className="block font-medium">
-          パスワード
-        </label>
+      <Field id="admin-login-password" label="パスワード" required>
         <PasswordInput
           id="admin-login-password"
           name="password"
           autoComplete="current-password"
           required
-          className="w-full rounded border border-gray-400 px-3 py-2"
+          className={INPUT_CLASS}
         />
-      </div>
+      </Field>
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded bg-gray-900 px-4 py-3 font-semibold text-white disabled:opacity-50"
+        className={buttonClass({ fullWidth: true })}
       >
         {pending ? "送信しています" : "ログインする"}
       </button>
 
       <p className="text-center">
-        <Link
-          href="/password-reset?from=admin"
-          className="text-blue-700 underline"
-        >
+        <Link href="/password-reset?from=admin" className={TEXT_LINK_CLASS}>
           パスワードを忘れたとき
         </Link>
       </p>

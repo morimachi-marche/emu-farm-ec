@@ -64,7 +64,7 @@ test("生産者の一覧から招待を送り、送り直し、取り消す(FR-0
   page,
 }) => {
   const staffEmail = await signInAsStaff(page);
-  await page.getByRole("link", { name: "生産者の一覧" }).click();
+  await page.getByRole("link", { name: "森びとの一覧" }).click();
   await expect(page).toHaveURL(/\/admin\/producers$/);
 
   const emailInput = page.getByRole("textbox", {
@@ -92,13 +92,13 @@ test("生産者の一覧から招待を送り、送り直し、取り消す(FR-0
   await emailInput.fill(invitee);
   await sendButton.click();
   await expect(page).toHaveURL(/\/admin\/producers\?result=sent$/);
-  await expect(page.getByText("生産者の招待を送りました。")).toBeVisible();
+  await expect(page.getByText("森びとの招待を送りました。")).toBeVisible();
   const item = page.getByRole("listitem", { name: invitee });
   await expect(item).toBeVisible();
 
   // 送り直しても、招待は1つのままである(FR-219)。
   await item.getByRole("button", { name: "送り直す" }).click();
-  await expect(page.getByText("生産者の招待を送りました。")).toBeVisible();
+  await expect(page.getByText("森びとの招待を送りました。")).toBeVisible();
   await expect(page.getByRole("listitem", { name: invitee })).toHaveCount(1);
 
   // 取り消すと、一覧から消える(FR-231)。

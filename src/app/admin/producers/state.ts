@@ -14,13 +14,13 @@ export const initialInvitationFormState: InvitationFormState = {
 
 // 一覧に戻ったときに示す結果(?result=)。
 export const INVITATION_RESULTS = {
-  sent: "生産者の招待を送りました。",
+  sent: "森びとの招待を送りました。",
   cancelled: "招待を取り消しました。",
   not_open: "この招待は、すでに受けられたか、ほかの画面で取り消されています。",
   admin_email:
     "このメールアドレスは、管理者のアカウントに使われているため、招待を送れません。この招待は受けられないため、取り消してください。",
   already_producer:
-    "このメールアドレスの会員は、すでに生産者です。この招待は受けられないため、取り消してください。",
+    "このメールアドレスの会員は、すでに森びとです。この招待は受けられないため、取り消してください。",
 } as const;
 
 export type InvitationResult = keyof typeof INVITATION_RESULTS;
@@ -54,9 +54,9 @@ export const FEE_RATE_MESSAGES = {
   invalid_percent:
     "率は、0以上100未満の数で、小数2桁までにしてください(例: 15、12.5)。",
   unchanged: "今の率と同じため、変えていません。",
-  removed: "役割が外れた生産者の率は、変えられません。",
+  removed: "役割が外れた森びとの率は、変えられません。",
   not_owner: "アプリケーション手数料の率を変えられるのは、オーナーだけです。",
-  not_found: "この生産者は見つかりません。",
+  not_found: "この森びとは見つかりません。",
 } as const;
 
 // 2段階認証の手段の登録をすべて消す前の、確かめのページ(FR-234)。
@@ -71,13 +71,13 @@ export function secondFactorRemovalPath(producerId: string): string {
 export const PRODUCER_DETAIL_RESULTS = {
   fee_rate_changed: "アプリケーション手数料の率を変えました。",
   second_factors_removed:
-    "2段階認証の手段の登録をすべて消し、この生産者のログインをすべて終わらせました。本人には、メールで知らせます。",
+    "2段階認証の手段の登録をすべて消し、この森びとのログインをすべて終わらせました。本人には、メールで知らせます。",
   no_second_factors:
-    "この生産者には、確認済みの2段階認証の手段がないため、何も消していません。",
+    "この森びとには、確認済みの2段階認証の手段がないため、何も消していません。",
   second_factors_not_producer:
-    "役割のある生産者ではないため、2段階認証の手段の登録は消していません。",
+    "役割のある森びとではないため、2段階認証の手段の登録は消していません。",
 } as const;
 
 export const SECOND_FACTOR_REMOVAL_MESSAGES = {
-  removed: "役割が外れた生産者の、2段階認証の手段の登録は消せません。",
+  removed: "役割が外れた森びとの、2段階認証の手段の登録は消せません。",
 } as const;
