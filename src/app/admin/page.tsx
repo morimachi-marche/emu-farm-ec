@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function AdminHomePage() {
   return (
     <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">管理者の画面</h1>
+      <h1 className="font-heading text-title">管理者の画面</h1>
       {/* ログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}
       <Suspense>
         <AdminHome />

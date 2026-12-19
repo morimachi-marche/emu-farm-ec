@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { buttonClass } from "@/components/button";
+import { Card } from "@/components/card";
+import { BackLink, TEXT_LINK_CLASS } from "@/components/text-link";
 import { ADMIN_HOME_PATH } from "@/modules/account";
 import {
   listOpenProducerInvitations,
@@ -14,7 +17,6 @@ import { adminAccessToken } from "../access-token";
 import { cancelInvitation, resendInvitation } from "./actions";
 import { InvitationForm } from "./invitation-form";
 import { INVITATION_RESULTS, producerDetailPath } from "./state";
-import { BackLink } from "@/components/text-link";
 
 export const metadata: Metadata = {
   title: "生産者の一覧",
@@ -28,8 +30,8 @@ export default function ProducersPage({
   searchParams,
 }: PageProps<"/admin/producers">) {
   return (
-    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">生産者の一覧</h1>
+    <main className="mx-auto w-full max-w-form-wide flex-1 px-4 py-8">
+      <h1 className="font-heading text-title">生産者の一覧</h1>
       <p className="mt-4">
         <BackLink href={ADMIN_HOME_PATH}>管理者の画面に戻る</BackLink>
       </p>
@@ -60,14 +62,14 @@ async function Producers({
       {message && (
         <p
           role="status"
-          className="mt-6 rounded border border-gray-300 bg-gray-50 p-3"
+          className="mt-6 rounded-input border border-brand bg-brand-surface p-3"
         >
           {message}
         </p>
       )}
 
       <section aria-labelledby="producers-heading" className="mt-8">
-        <h2 id="producers-heading" className="text-xl font-semibold">
+        <h2 id="producers-heading" className="font-heading text-heading">
           生産者
         </h2>
         {producers.length === 0 ? (
@@ -82,14 +84,17 @@ async function Producers({
       </section>
 
       <section aria-labelledby="producer-invitation-heading" className="mt-10">
-        <h2 id="producer-invitation-heading" className="text-xl font-semibold">
+        <h2
+          id="producer-invitation-heading"
+          className="font-heading text-heading"
+        >
           生産者を招待する
         </h2>
         <InvitationForm />
       </section>
 
       <section aria-labelledby="open-invitations-heading" className="mt-10">
-        <h2 id="open-invitations-heading" className="text-xl font-semibold">
+        <h2 id="open-invitations-heading" className="font-heading text-heading">
           まだ受けられていない招待
         </h2>
         {invitations.length === 0 ? (
@@ -116,24 +121,26 @@ const dateTimeFormat = new Intl.DateTimeFormat("ja-JP", {
 function ProducerItem({ producer }: { producer: ProducerSummary }) {
   const label = producer.email ?? "メールアドレスなし(退会した会員)";
   return (
-    <li className="rounded border border-gray-300 p-4">
-      <Link
-        href={producerDetailPath(producer.id)}
-        className="font-semibold break-all text-blue-700 underline"
-      >
-        {label}
-      </Link>
-      <p className="mt-1 text-sm">
-        役割が付いた日時:{" "}
-        {dateTimeFormat.format(new Date(producer.roleGrantedAt))}
-        {producer.removedAt && (
-          <>
-            <br />
-            役割が外れた日時:{" "}
-            {dateTimeFormat.format(new Date(producer.removedAt))}
-          </>
-        )}
-      </p>
+    <li>
+      <Card className="p-4">
+        <Link
+          href={producerDetailPath(producer.id)}
+          className={`font-bold break-all ${TEXT_LINK_CLASS}`}
+        >
+          {label}
+        </Link>
+        <p className="mt-1 text-card text-text-muted">
+          役割が付いた日時:{" "}
+          {dateTimeFormat.format(new Date(producer.roleGrantedAt))}
+          {producer.removedAt && (
+            <>
+              <br />
+              役割が外れた日時:{" "}
+              {dateTimeFormat.format(new Date(producer.removedAt))}
+            </>
+          )}
+        </p>
+      </Card>
     </li>
   );
 }
@@ -141,33 +148,38 @@ function ProducerItem({ producer }: { producer: ProducerSummary }) {
 function InvitationItem({ invitation }: { invitation: OpenInvitation }) {
   const headingId = `invitation-${invitation.id}`;
   return (
-    <li
-      aria-labelledby={headingId}
-      className="rounded border border-gray-300 p-4"
-    >
-      <p id={headingId} className="font-semibold break-all">
-        {invitation.email}
-      </p>
-      <p className="mt-1 text-sm">
-        最後に送った日時:{" "}
-        {dateTimeFormat.format(new Date(invitation.lastSentAt))}
-        <br />
-        招待した日時: {dateTimeFormat.format(new Date(invitation.invitedAt))}
-      </p>
-      <div className="mt-3 flex flex-wrap gap-3">
-        <form action={resendInvitation}>
-          <input type="hidden" name="invitationId" value={invitation.id} />
-          <button type="submit" className="text-blue-700 underline">
-            送り直す
-          </button>
-        </form>
-        <form action={cancelInvitation}>
-          <input type="hidden" name="invitationId" value={invitation.id} />
-          <button type="submit" className="text-red-700 underline">
-            取り消す
-          </button>
-        </form>
-      </div>
+    <li aria-labelledby={headingId}>
+      <Card className="p-4">
+        <p id={headingId} className="font-bold break-all">
+          {invitation.email}
+        </p>
+        <p className="mt-1 text-card text-text-muted">
+          最後に送った日時:{" "}
+          {dateTimeFormat.format(new Date(invitation.lastSentAt))}
+          <br />
+          招待した日時: {dateTimeFormat.format(new Date(invitation.invitedAt))}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <form action={resendInvitation}>
+            <input type="hidden" name="invitationId" value={invitation.id} />
+            <button
+              type="submit"
+              className={buttonClass({ variant: "outline", size: "sm" })}
+            >
+              送り直す
+            </button>
+          </form>
+          <form action={cancelInvitation}>
+            <input type="hidden" name="invitationId" value={invitation.id} />
+            <button
+              type="submit"
+              className={buttonClass({ variant: "danger", size: "sm" })}
+            >
+              取り消す
+            </button>
+          </form>
+        </div>
+      </Card>
     </li>
   );
 }

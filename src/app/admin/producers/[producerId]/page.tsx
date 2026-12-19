@@ -23,7 +23,7 @@ import {
   secondFactorRemovalPath,
 } from "../state";
 import { FeeRateForm } from "./fee-rate-form";
-import { BackLink } from "@/components/text-link";
+import { BackLink, TEXT_LINK_CLASS } from "@/components/text-link";
 
 export const metadata: Metadata = {
   title: "生産者の詳細",
@@ -40,8 +40,8 @@ export default function ProducerDetailPage({
   searchParams,
 }: PageProps<"/admin/producers/[producerId]">) {
   return (
-    <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">生産者の詳細</h1>
+    <main className="mx-auto w-full max-w-form-wide flex-1 px-4 py-8">
+      <h1 className="font-heading text-title">生産者の詳細</h1>
       <p className="mt-4">
         <BackLink href={PRODUCERS_PATH}>生産者の一覧に戻る</BackLink>
       </p>
@@ -88,7 +88,7 @@ async function Detail({
       {message && (
         <p
           role="status"
-          className="mt-6 rounded border border-gray-300 bg-gray-50 p-3"
+          className="mt-6 rounded-input border border-brand bg-brand-surface p-3"
         >
           {message}
         </p>
@@ -152,13 +152,13 @@ function RegistrationSection({ producer }: { producer: ProducerDetail }) {
 
   return (
     <section aria-labelledby="registration-heading" className="mt-8">
-      <h2 id="registration-heading" className="text-xl font-semibold">
+      <h2 id="registration-heading" className="font-heading text-heading">
         登録の情報
       </h2>
       <dl className="mt-4 space-y-3">
         {rows.map(([term, value]) => (
           <div key={term}>
-            <dt className="text-sm text-gray-600">{term}</dt>
+            <dt className="text-note text-text-muted">{term}</dt>
             <dd className="break-all">{value}</dd>
           </div>
         ))}
@@ -208,13 +208,13 @@ function PublicProfileSection({
 
   return (
     <section aria-labelledby="public-profile-heading" className="mt-10">
-      <h2 id="public-profile-heading" className="text-xl font-semibold">
+      <h2 id="public-profile-heading" className="font-heading text-heading">
         公開の情報
       </h2>
       <dl className="mt-4 space-y-3">
         {rows.map(([term, value]) => (
           <div key={term}>
-            <dt className="text-sm text-gray-600">{term}</dt>
+            <dt className="text-note text-text-muted">{term}</dt>
             <dd className="break-all whitespace-pre-wrap">{value}</dd>
           </div>
         ))}
@@ -229,7 +229,7 @@ function FeeRateSection({ producer }: { producer: ProducerDetail }) {
   const canChange = producer.viewerIsOwner && producer.removedAt === null;
   return (
     <section aria-labelledby="fee-rate-heading" className="mt-10">
-      <h2 id="fee-rate-heading" className="text-xl font-semibold">
+      <h2 id="fee-rate-heading" className="font-heading text-heading">
         アプリケーション手数料の率
       </h2>
       <p className="mt-4">
@@ -241,14 +241,14 @@ function FeeRateSection({ producer }: { producer: ProducerDetail }) {
           currentPercent={String(producer.applicationFeePercent)}
         />
       ) : (
-        <p className="mt-2 text-sm text-gray-600">
+        <p className="mt-2 text-note text-text-muted">
           {producer.removedAt
             ? FEE_RATE_MESSAGES.removed
             : FEE_RATE_MESSAGES.not_owner}
         </p>
       )}
 
-      <h3 className="mt-8 text-lg font-semibold">率を変えた記録</h3>
+      <h3 className="mt-8 font-heading text-price">率を変えた記録</h3>
       {producer.feeRateChanges.length === 0 ? (
         <p className="mt-2">率を変えた記録はありません。</p>
       ) : (
@@ -256,13 +256,13 @@ function FeeRateSection({ producer }: { producer: ProducerDetail }) {
           {producer.feeRateChanges.map((change) => (
             <li
               key={`${change.changedAt}-${change.newPercent}`}
-              className="rounded border border-gray-300 p-3"
+              className="rounded-card border border-border p-3"
             >
               <p>
                 {formatPercent(change.previousPercent)} →{" "}
                 {formatPercent(change.newPercent)}
               </p>
-              <p className="mt-1 text-sm">
+              <p className="mt-1 text-card">
                 {formatDateTime(change.changedAt)}
                 <br />
                 操作した管理者: {change.changedByEmail ?? "外した管理者"}
@@ -286,7 +286,7 @@ function SecondFactorSection({
 }) {
   return (
     <section aria-labelledby="second-factor-heading" className="mt-10">
-      <h2 id="second-factor-heading" className="text-xl font-semibold">
+      <h2 id="second-factor-heading" className="font-heading text-heading">
         2段階認証
       </h2>
       {producer.removedAt === null ? (
@@ -297,19 +297,19 @@ function SecondFactorSection({
           <p className="mt-4">
             <Link
               href={secondFactorRemovalPath(producer.id)}
-              className="text-blue-700 underline"
+              className={TEXT_LINK_CLASS}
             >
               2段階認証の手段の登録をすべて消す
             </Link>
           </p>
         </>
       ) : (
-        <p className="mt-4 text-sm text-gray-600">
+        <p className="mt-4 text-note text-text-muted">
           {SECOND_FACTOR_REMOVAL_MESSAGES.removed}
         </p>
       )}
 
-      <h3 className="mt-8 text-lg font-semibold">手段の登録を消した記録</h3>
+      <h3 className="mt-8 font-heading text-price">手段の登録を消した記録</h3>
       {removals.length === 0 ? (
         <p className="mt-2">手段の登録を消した記録はありません。</p>
       ) : (
@@ -317,10 +317,10 @@ function SecondFactorSection({
           {removals.map((removal, index) => (
             <li
               key={`${removal.removedAt}-${index}`}
-              className="rounded border border-gray-300 p-3"
+              className="rounded-card border border-border p-3"
             >
               <p>{formatDateTime(removal.removedAt)}</p>
-              <p className="mt-1 text-sm">
+              <p className="mt-1 text-card">
                 操作した管理者: {removal.removedByEmail ?? "外した管理者"}
               </p>
             </li>

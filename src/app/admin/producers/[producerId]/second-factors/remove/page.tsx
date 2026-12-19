@@ -28,7 +28,7 @@ export default function SecondFactorRemovalPage({
 }: PageProps<"/admin/producers/[producerId]/second-factors/remove">) {
   return (
     <main className="mx-auto w-full max-w-form flex-1 px-4 py-8">
-      <h1 className="text-2xl font-semibold">
+      <h1 className="font-heading text-title">
         2段階認証の手段の登録をすべて消す
       </h1>
       {/* ログインの状態は、求めのたびに確かめるため、Suspense の中で読む(Next.js の Cache Components) */}
@@ -82,7 +82,7 @@ async function Confirmation({
   return (
     <>
       <dl className="mt-6">
-        <dt className="text-sm text-gray-600">生産者のメールアドレス</dt>
+        <dt className="text-note text-text-muted">生産者のメールアドレス</dt>
         <dd className="break-all">{producer.email ?? "なし"}</dd>
       </dl>
       <p className="mt-6">消すと、次のことが起きます。</p>
