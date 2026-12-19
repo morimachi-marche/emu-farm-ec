@@ -95,6 +95,7 @@
   --container-field-postal: calc(8ch + 26px); /* 郵便番号(7桁とハイフン) */
   --container-field-phone: calc(13ch + 26px); /* 電話番号(11桁とハイフン2つ) */
   --container-field-prefecture: calc(10em + 50px); /* 都道府県(選ぶ欄) */
+  --container-field-date: calc(10ch + 50px); /* 日付(10文字と、カレンダーの印) */
 
   /* ---- 長い文の幅 -------------------------------------------------- */
   /* 利用規約、プライバシーポリシーなどの長い文は、1行40文字ほどに抑える(議事録_2026_1219) */

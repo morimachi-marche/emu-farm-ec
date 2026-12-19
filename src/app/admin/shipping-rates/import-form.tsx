@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { DateInput, Field, fieldDescribedBy } from "@/components/field";
 import { FileInput } from "@/components/file-input";
 
 import { previewShippingRates, submitShippingRateImport } from "./actions";
@@ -55,33 +56,26 @@ export function ShippingRatesImportForm({
             className="mt-1 block w-full"
           />
         </div>
-        <div>
-          <label
-            htmlFor="shipping-rates-checked-on"
-            className="block font-semibold"
-          >
-            いつ確かめた運賃か
-          </label>
-          <input
+        <Field
+          id="shipping-rates-checked-on"
+          label="いつ確かめた運賃か"
+          required
+          hint="ヤマト運輸の運賃一覧表で、額を確かめた日です。運賃表のページに示します。"
+        >
+          <DateInput
             // 誤りを返したときに、入れた値で作り直す。
             key={checkedOn}
             id="shipping-rates-checked-on"
             name="checkedOn"
-            type="date"
             max={today}
             required
             defaultValue={checkedOn}
             aria-invalid={state.status === "invalid_checked_on" || undefined}
-            aria-describedby="shipping-rates-checked-on-help"
-            className="mt-1 rounded border border-gray-400 px-3 py-2"
+            aria-describedby={fieldDescribedBy("shipping-rates-checked-on", {
+              hint: true,
+            })}
           />
-          <p
-            id="shipping-rates-checked-on-help"
-            className="mt-1 text-sm text-gray-600"
-          >
-            ヤマト運輸の運賃一覧表で、額を確かめた日です。運賃表のページに示します。
-          </p>
-        </div>
+        </Field>
         {(state.status === "invalid_file" ||
           state.status === "invalid_checked_on") && (
           <p role="alert" className="text-red-700">

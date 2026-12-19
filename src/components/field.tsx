@@ -146,6 +146,21 @@ export function TextInput({
   return <input {...props} className={`${INPUT_CLASS} ${className ?? ""}`} />;
 }
 
+// 日付の欄。年、月、日を別の欄に分けず、ブラウザの日付の欄(type="date")を使う
+// (分けると、狭い幅で年が切れて読めなくなるため。議事録_2026_1219)。値は YYYY-MM-DD で送られる。
+export function DateInput({
+  className,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, "type">) {
+  return (
+    <TextInput
+      {...props}
+      type="date"
+      className={`tablet:max-w-field-date ${className ?? ""}`}
+    />
+  );
+}
+
 export function Select({
   className,
   ...props
