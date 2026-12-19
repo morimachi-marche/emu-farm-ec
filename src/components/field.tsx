@@ -49,13 +49,14 @@ export function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label
-        htmlFor={id}
-        className="flex items-center gap-2 text-card font-bold"
-      >
-        {label}
+      {/* 「必須」の札は label の外に置く。label の文字が欄の名前そのものになるようにするため
+          (label の中に置くと、aria-hidden でも label の文字に「必須」が混ざり、欄を名前で探せなくなる)。 */}
+      <div className="flex items-center gap-2">
+        <label htmlFor={id} className="text-card font-bold">
+          {label}
+        </label>
         {required ? <RequiredBadge /> : null}
-      </label>
+      </div>
       {hint ? (
         <p id={`${id}-hint`} className="text-note text-text-muted">
           {hint}
